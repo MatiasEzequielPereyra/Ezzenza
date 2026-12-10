@@ -1,0 +1,127 @@
+/* Ezzenza: ivory, cypress and terracotta. */
+:root {
+  --paper: #fbf7ee;
+  --green: #243c31;
+  --ink: #29382d;
+  --muted: #625d54;
+  --line: #ddd2bf;
+  --terracotta: #a34832;
+  --cream: #f2e5d1;
+  --display: Fraunces, Georgia, serif;
+}
+body { font-family: 'DM Sans', sans-serif; }
+button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible,
+summary:focus-visible { outline: 3px solid var(--terracotta); outline-offset: 4px; }
+h1, h2, h3, em, .logo { font-family: var(--display); }
+h1, h2 { font-weight: 400; letter-spacing: -.045em; }
+.announcement {
+  background: var(--green); color: #fbf7ee; font-size: .75rem;
+  letter-spacing: .17em; padding: 10px 1rem;
+}
+.header { padding-block: 16px; }
+.logo { font-size: 2.65rem; font-weight: 500; letter-spacing: -.06em; }
+.logo small { font-size: .66rem; letter-spacing: .36em; margin-top: 10px; }
+.desktop-nav { align-items: center; gap: clamp(.8rem, 1.8vw, 1.9rem); }
+.icon-button, .cart-button { min-width: 44px; min-height: 44px; justify-content: center; align-items: center; }
+.cart-button { border: 1px solid var(--line); padding-inline: 10px; }
+.hero { grid-template-columns: 1fr 1fr; min-height: clamp(440px, 39vw, 610px); }
+.hero-copy {
+  justify-content: center; padding: clamp(36px, 6vw, 90px) 10%;
+  background: var(--cream); color: var(--green);
+}
+.eyebrow { color: var(--terracotta); font-weight: 700; }
+.hero h1 { font-size: clamp(3.35rem, 6.25vw, 6.4rem); line-height: .98; margin: 22px 0; }
+.hero h1 em { color: var(--terracotta); letter-spacing: inherit; }
+.hero p { color: var(--ink); max-width: 33ch; font-size: 1rem; }
+.hero-actions { margin: 27px 0 0; gap: 16px 22px; flex-wrap: wrap; }
+.lime { background: var(--terracotta); color: #fffaf1; }
+.lime:hover { background: #863b2a; }
+.hero-quiz { color: var(--green); min-height: 44px; }
+.underline { border-color: currentColor; }
+.hero-visual { background: #a27d5d; }
+.hero-visual > img { filter: saturate(.75) sepia(.13); object-position: 50% 54%; }
+.photo-overlay { background: linear-gradient(0deg, #42312535, transparent 55%); }
+.values { background: #f5ebda; font-size: .86rem; }
+.section { padding-block: clamp(50px, 6.5vw, 92px); }
+.catalog { max-width: 1440px; margin: auto; }
+.catalog h2 { font-size: clamp(2.5rem, 4.4vw, 4.1rem); margin: 0; }
+.catalog h2 em { color: var(--terracotta); }
+.catalog-search { margin-top: 25px; max-width: 38rem; }
+.catalog-search label { display: block; font-size: .88rem; font-weight: 700; margin-bottom: 8px; }
+.catalog-search-field { display: flex; border: 1px solid #9a8976; background: #fffdf8; }
+.catalog-search-field input {
+  min-width: 0; flex: 1; background: none; border: none; color: var(--ink);
+  padding: 13px 15px; line-height: 1.4;
+}
+.catalog-search-field input::-webkit-search-cancel-button { appearance: none; }
+.catalog-search-field button { min-height: 44px; padding: 0 13px; text-decoration: underline; font-size: .875rem; }
+.catalog-toolbar { margin-top: 15px; gap: 10px; }
+.filters { gap: 6px; }
+.filters button {
+  font-size: .9rem; min-height: 44px; padding: 9px 16px;
+  border-color: var(--line); border-radius: 2px;
+}
+.sort-label { color: var(--ink); font-size: .875rem; }
+.sort-label select { min-height: 44px; }
+.demo-note { color: var(--muted); font-size: .75rem; letter-spacing: .065em; margin: 15px 0; }
+.demo-note span { font-size: .82rem; }
+.catalog-summary {
+  display: flex; flex-wrap: wrap; justify-content: space-between;
+  align-items: center; gap: 4px 14px; margin-bottom: 15px;
+}
+.result-count { text-align: left; margin: 0; font-size: .88rem; }
+#reset-filters { min-height: 44px; font-size: .88rem; }
+.product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+.product-card { background: #fffdf8; border: 1px solid var(--line); padding: 12px; display: flex; flex-direction: column; }
+.product-image { background: #f3e9d9; aspect-ratio: 1.28; }
+.product-image > button { display: block; }
+.product-tag { display: none; }
+.product-meta { font-size: .76rem; letter-spacing: .055em; }
+.product-card h3 { font-size: clamp(1.25rem, 2.05vw, 1.8rem); line-height: 1.13; letter-spacing: -.025em; }
+.notes { font-size: .875rem; margin-bottom: 14px; }
+.price-row { display: block; margin-top: auto; padding-top: 11px; }
+.price-row strong { font-size: 1.08rem; font-weight: 700; }
+.price-row span, .price-row small { font-size: .83rem; color: var(--muted); }
+.product-action {
+  border-color: var(--green); color: var(--green); min-height: 44px;
+  margin-top: 12px; width: 100%; padding: 9px; font-size: .9rem;
+}
+.product-action:hover { background: var(--green); color: var(--paper); }
+.discovery { background: #efe4d2; }
+.fresh { background: #dddcc0; }
+.intense { background: #813d2e; }
+.decant-art { background-color: #eadbc6; }
+.product-detail-image { background: #f1e6d7; }
+.closing em { color: #f1bb9b; }
+.sizes button { min-height: 44px; }
+dialog .close { min-width: 44px; min-height: 44px; }
+@media (max-width: 800px) {
+  .hero { min-height: 0; }
+  .hero-copy { padding: 36px 8%; }
+  .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .catalog-toolbar { align-items: stretch; }
+  .sort-label { margin-left: 0; }
+}
+@media (max-width: 560px) {
+  .header { gap: 10px; padding: 12px 5%; }
+  .header-actions { gap: 5px; }
+  .logo { font-size: 2.15rem; }
+  .hero { grid-template-columns: 1fr; }
+  .hero-copy { padding: 36px 6%; }
+  .hero h1 { font-size: clamp(3.2rem, 12vw, 4.3rem); }
+  .hero-actions { margin-top: 24px; }
+  .hero-actions .button { font-size: .875rem; padding: 12px 15px; min-height: 44px; }
+  .hero-quiz { font-size: .875rem; }
+  .hero-visual { height: clamp(165px, 48vw, 245px); }
+  .filters { flex-wrap: wrap; justify-content: flex-start; gap: 5px; }
+  .filters button { padding-inline: 11px; }
+  .sort-label select { font-size: .875rem; }
+  .product-card { padding: 8px; }
+  .product-image { aspect-ratio: 1; }
+  .product-meta { display: block; font-size: .73rem; }
+  .product-meta span { display: block; }
+  .product-meta span:last-child { font-size: .75rem; margin-top: 3px; }
+  .notes { font-size: .82rem; }
+  .product-action { font-size: .83rem; }
+  .price-row span, .price-row small { font-size: .74rem; }
+}
