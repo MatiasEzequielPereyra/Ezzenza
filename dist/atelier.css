@@ -125,3 +125,38 @@ dialog .close { min-width: 44px; min-height: 44px; }
   .product-action { font-size: .83rem; }
   .price-row span, .price-row small { font-size: .74rem; }
 }
+
+/* Brand signature and direct decant selection */
+.logo.brand-lockup { display: inline-flex; align-items: center; gap: 11px; flex: 0 0 auto; }
+.logo .brand-mark {
+  padding: 0; width: 44px; height: 48px; flex: 0 0 auto; display: grid; place-items: center;
+  border: 1px solid var(--green); border-radius: 50% 50% 29% 29%;
+  background: var(--green); color: var(--paper); position: relative;
+  font: italic 500 1.85rem/1 var(--display);
+}
+.brand-mark::after {
+  content: ""; position: absolute; inset: 4px; border: 1px solid #d6b494;
+  border-radius: inherit; pointer-events: none;
+}
+.brand-mark > span { letter-spacing: 0; transform: translate(-1px, -1px); }
+.logo .brand-wordmark { display: block; padding: 0; font: 500 2.5rem/.86 var(--display); letter-spacing: -.068em; }
+.brand-wordmark small { margin: 8px 0 0 2px; color: var(--terracotta); font-weight: 700; letter-spacing: .36em; }
+.card-purchase { margin-top: auto; }
+.sizes button[aria-pressed="true"] { background: var(--green); border-color: var(--green); color: var(--paper); }
+.card-sizes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; margin: 0 0 11px; }
+.card-sizes button {
+  padding: 5px 1px; min-height: 44px; min-width: 0; border-color: #9e9382;
+  font-size: .86rem; font-weight: 600; white-space: nowrap;
+}
+.card-sizes button:hover, .card-sizes button:focus-visible { border-color: var(--green); }
+.card-purchase .product-action { margin-top: 9px; background: var(--green); color: var(--paper); }
+.card-purchase .product-action:hover { background: #345445; }
+@media (max-width: 560px) {
+  .logo.brand-lockup { gap: 8px; }
+  .logo .brand-mark { width: 32px; height: 37px; font-size: 1.32rem; }
+  .brand-mark::after { inset: 3px; }
+  .logo .brand-wordmark { font-size: 1.86rem; }
+  .brand-wordmark small { margin-top: 6px; font-size: .53rem; }
+  .card-sizes { gap: 3px; }
+  .card-sizes button { font-size: .73rem; }
+}

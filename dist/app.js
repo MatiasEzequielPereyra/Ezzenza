@@ -10,7 +10,9 @@ const products=[
 ];
 // These products and prices illustrate the proposed store; there is no checkout or inventory service.
 const $=s=>document.querySelector(s);const money=n=>new Intl.NumberFormat('es-AR',{style:'currency',currency:'ARS',maximumFractionDigits:0}).format(n);const imageUrl=p=>(p.image.startsWith('https:')?p.image:CDN+p.image)+'&width=700';
-let filter='Todos',brand='',mood='',selectedSize=2,activeProduct=null,toastTimer;
+let filter='Todos',brand='',mood='',toastTimer;
+const decantSizes = [2, 5, 10];
+const selectedSizes = new Map();
 let cart=[];try{const saved=JSON.parse(localStorage.getItem('estela-cart')||'[]');if(Array.isArray(saved))cart=saved.filter(x=>products.some(p=>p.id===x.id)&&[2,5,10].includes(x.size)&&Number.isInteger(x.qty)&&x.qty>0&&x.qty<=99);}catch{}
 const priceFor=(p,size)=>Math.round(p.price*({2:1,5:2.2,10:3.9}[size])/10)*10;
 function notify(message){$('#toast').textContent=message;$('#toast').classList.add('visible');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').classList.remove('visible'),3000)}
@@ -20,10 +22,92 @@ document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('di
 function normalizeSearch(value) {
   return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 }
-function renderProducts(){let q=normalizeSearch($('#search').value.trim());let list=products.filter(p=>(filter==='Todos'||(filter==='Árabes'?p.arab:p.category===filter))&&(!brand||p.brand===brand)&&(!mood||p.family===mood)&&(!q||normalizeSearch(p.brand+' '+p.name+' '+p.notes).includes(q)));let sort=$('#sort').value;if(sort==='low')list.sort((a,b)=>a.price-b.price);if(sort==='high')list.sort((a,b)=>b.price-a.price);if(sort==='name')list.sort((a,b)=>a.name.localeCompare(b.name));$('#products').innerHTML=list.map(p=>`<article class="product-card"><div class="product-image"><span class="product-tag">${p.tag}</span><button data-product="${p.id}" aria-label="Ver ${p.name}"><img src="${imageUrl(p)}" alt="${p.name} de ${p.brand}, imagen de referencia" loading="lazy"></button></div><div class="product-meta"><span>${p.brand.toUpperCase()}</span><span>${p.category} · Decant</span></div><h3>${p.name}</h3><p class="notes">${p.notes}</p><div class="price-row"><div><small>Desde</small> <strong>${money(p.price)}</strong><span> · 2 ml</span></div></div><button class="button product-action" data-product="${p.id}" aria-label="Elegir tamaño de ${p.name}">Elegir tamaño</button></article>`).join('');$('#empty-results').hidden=list.length>0;$('#result-count').textContent=`${list.length} fragancia${list.length===1?'':'s'}${brand?' · '+brand:''}${mood?' · Perfil '+mood:''}`;
- $('#search-close').hidden = !$('#search').value;
- $('#reset-filters').hidden = filter === 'Todos' && !brand && !mood && !q && sort === 'selected';
- document.querySelectorAll('[data-product]').forEach(b=>b.onclick=()=>showProduct(b.dataset.product));document.querySelectorAll('[data-filter]').forEach(b=>{let active=b.dataset.filter===filter;b.classList.toggle('active',active);b.setAttribute('aria-pressed',active)});}
+function selectedSizeFor(product) {
+  return selectedSizes.get(product.id) ?? decantSizes[0];
+}
+
+function sizeButtons(size) {
+  return decantSizes.map(option => `
+    <button type="button" data-size="${option}" aria-pressed="${size === option}">${option} ml</button>
+  `).join('');
+}
+
+function updateSize(product, size, container) {
+  selectedSizes.set(product.id, size);
+  container.querySelectorAll('[data-size]').forEach(button => {
+    button.setAttribute('aria-pressed', Number(button.dataset.size) === size);
+  });
+  container.querySelector('[data-price]').textContent = money(priceFor(product, size));
+  const addButton = container.querySelector('[data-add]');
+  addButton.setAttribute('aria-label', `Agregar ${product.name}, ${size} ml, al carrito`);
+}
+
+function addToCart(product, size) {
+  const line = cart.find(item => item.id === product.id && item.size === size);
+  if (line) {
+    line.qty = Math.min(99, line.qty + 1);
+  } else {
+    cart.push({id: product.id, size, qty: 1});
+  }
+  saveCart();
+  notify(`${product.name} · ${size} ml agregado a tu selección`);
+}
+
+function productCard(product) {
+  const size = selectedSizeFor(product);
+  return `<article class="product-card" data-card="${product.id}">
+    <div class="product-image">
+      <button type="button" data-product="${product.id}" aria-label="Ver ${product.name}">
+        <img src="${imageUrl(product)}" alt="${product.name} de ${product.brand}, imagen de referencia" loading="lazy">
+      </button>
+    </div>
+    <div class="product-meta"><span>${product.brand.toUpperCase()}</span><span>${product.category} · Decant</span></div>
+    <h3>${product.name}</h3>
+    <p class="notes">${product.notes}</p>
+    <div class="card-purchase">
+      <div class="sizes card-sizes" role="group" aria-label="Tamaño de ${product.name}">${sizeButtons(size)}</div>
+      <div class="price-row"><strong data-price aria-live="polite">${money(priceFor(product, size))}</strong></div>
+      <button type="button" class="button product-action" data-add aria-label="Agregar ${product.name}, ${size} ml, al carrito">Agregar al carrito</button>
+    </div>
+  </article>`;
+}
+
+function renderProducts() {
+  const query = normalizeSearch($('#search').value.trim());
+  const sort = $('#sort').value;
+  const list = products.filter(product => {
+    const matchesCategory = filter === 'Todos' || (filter === 'Árabes' ? product.arab : product.category === filter);
+    const searchable = normalizeSearch(`${product.brand} ${product.name} ${product.notes}`);
+    return matchesCategory && (!brand || product.brand === brand)
+      && (!mood || product.family === mood) && searchable.includes(query);
+  });
+
+  if (sort === 'low') list.sort((a, b) => a.price - b.price);
+  if (sort === 'high') list.sort((a, b) => b.price - a.price);
+  if (sort === 'name') list.sort((a, b) => a.name.localeCompare(b.name));
+
+  $('#products').innerHTML = list.map(productCard).join('');
+  $('#empty-results').hidden = list.length > 0;
+  const label = list.length === 1 ? 'fragancia' : 'fragancias';
+  $('#result-count').textContent = [`${list.length} ${label}`, brand, mood && `Perfil ${mood}`].filter(Boolean).join(' · ');
+  $('#search-close').hidden = !$('#search').value;
+  $('#reset-filters').hidden = filter === 'Todos' && !brand && !mood && !query && sort === 'selected';
+  document.querySelectorAll('[data-filter]').forEach(button => {
+    const active = button.dataset.filter === filter;
+    button.classList.toggle('active', active);
+    button.setAttribute('aria-pressed', active);
+  });
+}
+
+$('#products').onclick = event => {
+  const button = event.target.closest('button');
+  const card = button?.closest('[data-card]');
+  if (!card) return;
+  const product = products.find(item => item.id === card.dataset.card);
+  if (button.hasAttribute('data-size')) updateSize(product, Number(button.dataset.size), card);
+  if (button.hasAttribute('data-add')) addToCart(product, selectedSizeFor(product));
+  if (button.hasAttribute('data-product')) showProduct(product.id);
+};
 function setCategory(c){filter=c;brand='';mood='';$('#search').value='';renderProducts()}
 document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>setCategory(b.dataset.filter));document.querySelectorAll('[data-category]').forEach(a=>a.onclick=()=>{setCategory(a.dataset.category);$('#mobile-nav').hidden=true;$('#menu-toggle').setAttribute('aria-expanded','false')});$('#sort').onchange=renderProducts;
 const searchInput = $('#search');
@@ -49,7 +133,36 @@ searchInput.onkeydown = event => {
 };
 $('#menu-toggle').onclick=()=>{let expanded=$('#mobile-nav').hidden;$('#mobile-nav').hidden=!expanded;$('#menu-toggle').setAttribute('aria-expanded',expanded)};document.querySelectorAll('.mobile-nav a').forEach(a=>a.addEventListener('click',()=>{$('#mobile-nav').hidden=true;$('#menu-toggle').setAttribute('aria-expanded','false')}));
 document.querySelectorAll('[data-brand]').forEach(b=>b.onclick=()=>{setCategory('Todos');brand=b.dataset.brand;renderProducts();$('#catalogo').scrollIntoView()});document.querySelectorAll('[data-mood]').forEach(b=>b.onclick=()=>{setCategory('Todos');mood=b.dataset.mood;renderProducts();$('#catalogo').scrollIntoView()});$('#decant-explore').onclick=()=>{setCategory('Todos');$('#catalogo').scrollIntoView();notify('Elegí tu decant en 2, 5 o 10 ml.')};
-function showProduct(id){activeProduct=products.find(p=>p.id===id);selectedSize=2;const p=activeProduct;$('#product-detail').innerHTML=`<div class="product-detail-grid"><div class="product-detail-image"><img src="${imageUrl(p)}" alt="${p.name} de ${p.brand}"></div><div class="detail-copy"><div class="eyebrow">${p.brand.toUpperCase()} · ${p.category.toUpperCase()}</div><h2>${p.name}</h2><p>${p.description}</p><p>${p.notes}</p><p>Elegí tu tamaño</p><div class="sizes" role="group" aria-label="Tamaño del decant">${[2,5,10].map(s=>`<button data-size="${s}" aria-pressed="${s===2}" class="${s===2?'active':''}">${s} ml</button>`).join('')}</div><strong class="detail-price" id="detail-price">${money(p.price)}</strong><button class="button dark" id="add-to-cart">Agregar al carrito</button><p class="fine-print">Producto y precio de muestra. La imagen corresponde al perfume de referencia; el decant se presenta en un atomizador pequeño.</p></div></div>`;document.querySelectorAll('[data-size]').forEach(b=>b.onclick=()=>{selectedSize=Number(b.dataset.size);document.querySelectorAll('[data-size]').forEach(x=>{x.classList.toggle('active',x===b);x.setAttribute('aria-pressed',x===b)});$('#detail-price').textContent=money(priceFor(p,selectedSize))});$('#add-to-cart').onclick=()=>{const existing=cart.find(x=>x.id===p.id&&x.size===selectedSize);if(existing){existing.qty=Math.min(99,existing.qty+1)}else cart.push({id:p.id,size:selectedSize,qty:1});saveCart();$('#product-dialog').close();notify(`${p.name} · ${selectedSize} ml agregado a tu selección`)};openDialog('#product-dialog')}
+function showProduct(id) {
+  const product = products.find(item => item.id === id);
+  const size = selectedSizeFor(product);
+  const detail = $('#product-detail');
+  detail.innerHTML = `<div class="product-detail-grid">
+    <div class="product-detail-image"><img src="${imageUrl(product)}" alt="${product.name} de ${product.brand}"></div>
+    <div class="detail-copy">
+      <div class="eyebrow">${product.brand.toUpperCase()} · ${product.category.toUpperCase()}</div>
+      <h2>${product.name}</h2>
+      <p>${product.description}</p><p>${product.notes}</p>
+      <div class="sizes" role="group" aria-label="Tamaño del decant">${sizeButtons(size)}</div>
+      <strong class="detail-price" data-price aria-live="polite">${money(priceFor(product, size))}</strong>
+      <button type="button" class="button dark" data-add aria-label="Agregar ${product.name}, ${size} ml, al carrito">Agregar al carrito</button>
+      <p class="fine-print">Producto y precio de muestra. La imagen corresponde al perfume de referencia; el decant se presenta en un atomizador pequeño.</p>
+    </div>
+  </div>`;
+  detail.querySelectorAll('[data-size]').forEach(button => {
+    button.onclick = () => {
+      const newSize = Number(button.dataset.size);
+      updateSize(product, newSize, detail);
+      const card = document.querySelector(`[data-card="${product.id}"]`);
+      if (card) updateSize(product, newSize, card);
+    };
+  });
+  detail.querySelector('[data-add]').onclick = () => {
+    $('#product-dialog').close();
+    addToCart(product, selectedSizeFor(product));
+  };
+  openDialog('#product-dialog');
+}
 function saveCart(){try{localStorage.setItem('estela-cart',JSON.stringify(cart))}catch{}$('#cart-count').textContent=cart.reduce((n,x)=>n+x.qty,0);$('#cart-open').setAttribute('aria-label',`Abrir carrito, ${cart.reduce((n,x)=>n+x.qty,0)} productos`)}
 function renderCart(){let count=cart.reduce((n,x)=>n+x.qty,0);$('#drawer-count').textContent=`(${count})`;$('#cart-items').innerHTML=cart.length?cart.map((x,i)=>{let p=products.find(p=>p.id===x.id);return `<div class="cart-row"><img src="${imageUrl(p)}" alt="${p.name}"><div><h3>${p.name}</h3><p>${p.brand} · ${x.size} ml</p><p>${money(priceFor(p,x.size))} c/u</p><div class="cart-row-bottom"><div class="quantity"><button data-qty="${i}" data-delta="-1" aria-label="Quitar una unidad de ${p.name}">−</button><span>${x.qty}</span><button data-qty="${i}" data-delta="1" aria-label="Agregar una unidad de ${p.name}">+</button></div><button class="remove-item" data-remove="${i}">Eliminar</button></div></div></div>`}).join(''):`<div class="empty-cart"><h3>Tu próxima esencia te espera.</h3><p>Explorá las fragancias y guardá acá las que te gusten.</p><button class="button dark" id="continue-shopping">Explorar perfumes</button></div>`;$('#cart-total').innerHTML=cart.length?`<div class="total-row"><span>Total de muestra</span><strong>${money(cart.reduce((n,x)=>n+priceFor(products.find(p=>p.id===x.id),x.size)*x.qty,0))}</strong></div><button class="button dark" id="review-order">Revisar mi selección</button><p class="cart-note">Carrito de demostración. No se procesan pedidos ni pagos. Los valores son ilustrativos.</p>`:'';document.querySelectorAll('[data-qty]').forEach(b=>b.onclick=()=>{let i=Number(b.dataset.qty);cart[i].qty=Math.min(99,cart[i].qty+Number(b.dataset.delta));if(cart[i].qty<=0)cart.splice(i,1);saveCart();renderCart()});document.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{cart.splice(Number(b.dataset.remove),1);saveCart();renderCart()});if($('#continue-shopping'))$('#continue-shopping').onclick=()=>{$('#cart-dialog').close();$('#catalogo').scrollIntoView()};if($('#review-order'))$('#review-order').onclick=()=>{showInfo('Una selección muy tuya.',`Tu carrito reúne ${count} ${count===1?'decant':'decants'} por un total ilustrativo de ${money(cart.reduce((n,x)=>n+priceFor(products.find(p=>p.id===x.id),x.size)*x.qty,0))}. Esta tienda está en preparación: todavía no se pueden enviar pedidos ni realizar pagos. Tu selección queda guardada en este navegador.`)}}
 $('#cart-open').onclick=()=>{renderCart();openDialog('#cart-dialog')};function showInfo(title,text){$('#info-content').replaceChildren();const h=document.createElement('h2');h.textContent=title;const p=document.createElement('p');p.textContent=text;$('#info-content').append(h,p);openDialog('#info-dialog')}
