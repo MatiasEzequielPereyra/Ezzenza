@@ -19,7 +19,7 @@ export default async function handler(req,res){
     const path='atelier/catalog-v1.json'
     const record=await store.read(path,initial)
     if(req.method==='POST'&&session==='active'){
-      const b={...req.body,image:null}
+      const b={...req.body,image:null,hasPhoto:!!req.body.photo}
       mutate(record.data,b)
       if(b.action==='save'&&req.body.photo){
         const p=b.id?record.data.items.find(x=>x.id===b.id):record.data.items[0]

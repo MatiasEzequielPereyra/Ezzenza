@@ -14,7 +14,7 @@ const priceFor=(p,s)=>option(p,s)?.price||0
 const label=s=>!s?"Agotado":s==='full'?'Frasco':s+' ml'
 function priceHTML(p,s){
   const o=option(p,s)
-  return o?.ok? (o.old?'<del>'+money(o.old)+'</del> ':'')+money(o.price):'Sin disponibilidad'
+  return o?.ok? (o.old?'<del>'+money(o.old)+'</del> ':'')+money(o.price):p.soon?'Próximamente':'Sin disponibilidad'
 }
 function notify(message){
   const toast=$('#toast')
@@ -69,11 +69,11 @@ function productCard(product) {
     </div>
     <div class="product-meta"><span>${product.brand.toUpperCase()}</span><span>${product.category} · ${product.demo?"Muestra":product.strength||"Perfume"}</span></div>
     <h3>${product.name}</h3>
-    <p class="notes">${product.fresh?'Novedad · ':product.featured?'Destacado · ':''}${product.notes}</p></p>
+    <p class="notes">${product.fresh?'Novedad · ':product.featured?'Destacado · ':''}${product.notes}</p>
     <div class="card-purchase">
       <div class="sizes card-sizes" role="group" aria-label="Tamaño de ${product.name}">${sizeButtons(product,size)}</div>
       <div class="price-row"><strong data-price aria-live="polite">${priceHTML(product,size)}</strong></div>
-      <button type="button" class="button product-action" data-add ${size?"":"disabled"} aria-label="Agregar ${product.name}, ${label(size)}, al carrito">${size?"Agregar al carrito":"Agotado"}</button>
+      <button type="button" class="button product-action" data-add ${size?"":"disabled"} aria-label="Agregar ${product.name}, ${label(size)}, al carrito">${size?"Agregar al carrito":product.soon?"Próximamente":"Agotado"}</button>
     </div>
   </article>`;
 }
@@ -152,7 +152,7 @@ function showProduct(id) {
       <p>${product.description}</p><p>${[product.kind,product.strength,product.family,product.season,product.occasion].filter(Boolean).join(" · ")}</p><p>${product.notes}</p>${[["Salida",product.top],["Corazón",product.middle],["Fondo",product.base]].map(([k,v])=>v?"<p>"+k+" · "+v+"</p>":"").join("")}
       <div class="sizes" role="group" aria-label="Tamaño del decant">${sizeButtons(product,size)}</div>
       <strong class="detail-price" data-price aria-live="polite">${priceHTML(product,size)}</strong>
-      <button type="button" class="button dark" data-add ${size?"":"disabled"} aria-label="Agregar ${product.name}, ${label(size)}, al carrito">${size?"Agregar al carrito":"Agotado"}</button>
+      <button type="button" class="button dark" data-add ${size?"":"disabled"} aria-label="Agregar ${product.name}, ${label(size)}, al carrito">${size?"Agregar al carrito":product.soon?"Próximamente":"Agotado"}</button>
       <p class="fine-print">${product.demo?"Producto y precio de muestra.":""} La imagen corresponde al perfume de referencia; el decant se presenta en un atomizador pequeño.</p>
     </div>
   </div>`;
@@ -194,7 +194,7 @@ async function refresh(){
     if(!r.ok)throw Error()
     const rows=await r.json()
     const version=JSON.stringify(rows)
-    if(version===lastCatalog)return
+    if(version===lastCatalog){if($('#result-count').textContent.startsWith('No pudimos'))renderProducts();return}
     products=rows.map(p=>{
       for(const k in p)if(typeof p[k]==='string'&&k!=='fallback')p[k]=escapeHtml(p[k])
       p.price=p.options.find(o=>o.ok)?.price??Infinity
