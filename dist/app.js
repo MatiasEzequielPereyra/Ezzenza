@@ -16,7 +16,13 @@ function priceHTML(p,s){
   const o=option(p,s)
   return o?.ok? (o.old?'<del>'+money(o.old)+'</del> ':'')+money(o.price):'Sin disponibilidad'
 }
-function notify(message){$('#toast').textContent=message;$('#toast').classList.add('visible');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').classList.remove('visible'),3000)}
+function notify(message){
+  const toast=$('#toast')
+  toast.textContent=message
+  toast.classList.add('visible')
+  clearTimeout(toastTimer)
+  toastTimer=setTimeout(()=>toast.classList.remove('visible'),3000)
+}
 function openDialog(id){document.querySelectorAll('dialog[open]').forEach(d=>d.close());$(id).showModal();document.body.classList.add('modal-open')}
 document.querySelectorAll('dialog').forEach(d=>{d.addEventListener('close',()=>{if(!document.querySelector('dialog[open]'))document.body.classList.remove('modal-open')});d.addEventListener('click',e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}})});
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());

@@ -14,7 +14,7 @@ function message(t){
 function lock(){
   db=null;current=null;photo=null
   dlg.close();$('#fields').replaceChildren();$('#rows').replaceChildren();$('#stats').replaceChildren()
-  $('#panel').hidden=$('#logout').hidden=true
+  $('#method').textContent='';$('#query').value='';$('#panel').hidden=$('#logout').hidden=true
   $('#login').hidden=false
   $('#login').reset()
 }
@@ -87,7 +87,7 @@ $('#rows').onclick=e=>{
 }
 $('#new').onclick=()=>openEditor(db.blank,'edit')
 $('#close').onclick=()=>dlg.close()
-dlg.onclose=()=>{document.body.append(status);$('#fields').replaceChildren();photo=null}
+dlg.onclose=()=>{if(dlg.open)return;document.body.append(status);$('#fields').replaceChildren();photo=null}
 const input=(k,label,v,type='text',extra='')=>`<label>${label}<input type="${type}" name="${k}" value="${esc(v)}" ${extra}></label>`
 const num=(k,label,v,extra='')=>input(k,label,v,'number','inputmode="decimal" min="0" step="any" '+extra)
 const check=(k,label,v)=>`<label><input type="checkbox" name="${k}" ${v?'checked':''}>${label}</label>`
