@@ -1,15 +1,124 @@
 const CDN='https://www.mixperfume.com.ar/cdn/shop/files/';
 const summer = [
   {
+    "id": "intense",
+    "brand": "Valentino",
+    "name": "Uomo Born in Roma Intense EDP",
+    "category": "Hombre",
+    "family": "intenso",
+    "notes": "Vainilla · Lavanda · Vetiver",
+    "price": 12990,
+    "description": "Selección de verano en evaluación. Disponibilidad y precio final por confirmar.",
+    "image": "photos/intense.jpg",
+    "fallback": "https://beautyhouse.com/cdn/shop/files/02caml6ug7.png?v=1762297310&width=1080"
+  },
+  {
+    "id": "ysly",
+    "brand": "Yves Saint Laurent",
+    "name": "Y Eau de Parfum",
+    "category": "Hombre",
+    "family": "fresco",
+    "notes": "Manzana · Salvia · Cedro",
+    "price": 11990,
+    "description": "Selección de verano en evaluación. Disponibilidad y precio final por confirmar.",
+    "image": "photos/ysly.jpg",
+    "fallback": "https://media.ulta.com/i/ulta/2534072?w=600"
+  },
+  {
+    "id": "libre",
+    "brand": "Yves Saint Laurent",
+    "name": "Libre Eau de Parfum",
+    "category": "Mujer",
+    "family": "intenso",
+    "notes": "Lavanda · Azahar · Vainilla",
+    "price": 12990,
+    "description": "Selección de verano en evaluación. Disponibilidad y precio final por confirmar.",
+    "image": "photos/libre.jpg",
+    "fallback": "https://www.sephora.com/productimages/sku/s2249746-main-zoom.jpg"
+  },
+  {
+    "id": "coral",
+    "brand": "Valentino",
+    "name": "Uomo Born in Roma Coral Fantasy EDT",
+    "category": "Hombre",
+    "family": "intenso",
+    "notes": "Manzana roja · Salvia · Tabaco",
+    "price": 11990,
+    "description": "Selección de verano en evaluación. Disponibilidad y precio final por confirmar.",
+    "image": "photos/coral.jpg",
+    "fallback": "https://saviapr.com/cdn/shop/files/3614273672412_VALENTINO_CORAL_FANTASY_M_3.4O_7fef8e02-ebad-4e6f-ab71-42490582d117.png?v=1765400716&width=1445"
+  },
+  {
+    "id": "gio",
+    "brand": "Giorgio Armani",
+    "name": "Acqua di Giò EDT",
+    "category": "Hombre",
+    "family": "fresco",
+    "notes": "Bergamota · Notas marinas · Cedro",
+    "price": 9990,
+    "description": "Selección de verano en evaluación. Disponibilidad y precio final por confirmar.",
+    "image": "photos/gio.jpg",
+    "fallback": "https://media.ulta.com/i/ulta/2023546?fmt=auto&h=1600&w=1600"
+  },
+  {
+    "id": "elixir",
+    "brand": "Jean Paul Gaultier",
+    "name": "Le Male Elixir Parfum",
+    "category": "Hombre",
+    "family": "intenso",
+    "notes": "Lavanda · Haba tonka · Benjuí",
+    "price": 12990,
+    "description": "Selección de verano en evaluación. Disponibilidad y precio final por confirmar.",
+    "image": "photos/elixir.jpg",
+    "fallback": "https://media.ulta.com/i/ulta/2616350?fmt=auto&h=1080&w=1080"
+  },
+  {
+    "id": "swy",
+    "brand": "Emporio Armani",
+    "name": "Stronger With You Intensely EDP",
+    "category": "Hombre",
+    "family": "intenso",
+    "notes": "Pimienta rosa · Canela · Vainilla",
+    "price": 11990,
+    "description": "Selección de verano en evaluación. Disponibilidad y precio final por confirmar.",
+    "image": "photos/swy.jpg",
+    "fallback": "https://media.marionnaud.fr/medias/sys_master/prd-images/h5e/h23/12407228039198/prd-back-101602668_2000x2000/prd-back-101602668-2000x2000.png"
+  },
+  {
+    "id": "blush",
+    "brand": "Carolina Herrera",
+    "name": "Good Girl Blush EDP",
+    "category": "Mujer",
+    "family": "fresco",
+    "notes": "Bergamota · Peonía · Vainilla",
+    "price": 11990,
+    "description": "Selección de verano en evaluación. Disponibilidad y precio final por confirmar.",
+    "image": "photos/blush.jpg",
+    "fallback": "https://www.sephora.com/productimages/sku/s2671832-main-zoom.jpg"
+  },
+  {
+    "id": "boss",
+    "brand": "Hugo Boss",
+    "name": "Boss Bottled EDT",
+    "category": "Hombre",
+    "family": "intenso",
+    "notes": "Manzana · Canela · Sándalo",
+    "price": 8990,
+    "description": "Selección de verano en evaluación. Disponibilidad y precio final por confirmar.",
+    "image": "photos/boss.jpg",
+    "fallback": "https://media.ulta.com/i/ulta/2056402_alt01?fmt=auto&h=800&w=800"
+  },
+  {
     "id": "wave",
     "brand": "Missoni",
     "name": "Wave",
     "category": "Hombre",
     "family": "fresco",
     "notes": "Mandarina · Notas marinas · Lavanda",
-    "color": "317890",
     "price": 7990,
-    "description": "Selección de verano en evaluación. Disponibilidad y precio final por confirmar."
+    "description": "Selección de verano en evaluación. Disponibilidad y precio final por confirmar.",
+    "image": "photos/wave.jpg",
+    "fallback": "https://prod.parcoscom.hyperx.cloud/media/catalog/product/8/0/8011003858156_1_1.webp"
   },
   {
     "id": "explorer",
@@ -18,9 +127,10 @@ const summer = [
     "category": "Hombre",
     "family": "intenso",
     "notes": "Bergamota · Vetiver · Cuero",
-    "color": "50463d",
     "price": 8990,
-    "description": "Selección de verano en evaluación. Disponibilidad y precio final por confirmar."
+    "description": "Selección de verano en evaluación. Disponibilidad y precio final por confirmar.",
+    "image": "photos/explorer.jpg",
+    "fallback": "https://media.ulta.com/i/ulta/2548501?%24ProductCardNeutralBGLight%24=&fmt=auto&h=800&w=800"
   },
   {
     "id": "scandal",
@@ -29,9 +139,10 @@ const summer = [
     "category": "Mujer",
     "family": "intenso",
     "notes": "Miel · Gardenia · Pachulí",
-    "color": "b65e68",
     "price": 10990,
-    "description": "Selección de verano en evaluación. Disponibilidad y precio final por confirmar."
+    "description": "Selección de verano en evaluación. Disponibilidad y precio final por confirmar.",
+    "image": "photos/scandal.jpg",
+    "fallback": "https://static.thcdn.com/productimg/original/11707264-2474925749982856.jpg"
   },
   {
     "id": "dylan",
@@ -40,9 +151,10 @@ const summer = [
     "category": "Hombre",
     "family": "fresco",
     "notes": "Pomelo · Bergamota · Incienso",
-    "color": "24486e",
     "price": 8990,
-    "description": "Selección de verano en evaluación. Disponibilidad y precio final por confirmar."
+    "description": "Selección de verano en evaluación. Disponibilidad y precio final por confirmar.",
+    "image": "photos/dylan.jpg",
+    "fallback": "https://media.ulta.com/i/ulta/2500264?fmt=auto&h=1080&w=1080"
   },
   {
     "id": "energy",
@@ -51,9 +163,10 @@ const summer = [
     "category": "Hombre",
     "family": "fresco",
     "notes": "Limón · Naranja sanguina · Almizcle",
-    "color": "ba8627",
     "price": 9990,
-    "description": "Selección de verano en evaluación. Disponibilidad y precio final por confirmar."
+    "description": "Selección de verano en evaluación. Disponibilidad y precio final por confirmar.",
+    "image": "photos/energy.jpg",
+    "fallback": "https://media.ulta.com/i/ulta/2630388?fmt=auto&h=1080&w=1080"
   },
   {
     "id": "fraiche",
@@ -62,9 +175,10 @@ const summer = [
     "category": "Hombre",
     "family": "fresco",
     "notes": "Limón · Carambola · Cedro",
-    "color": "589697",
     "price": 7990,
-    "description": "Selección de verano en evaluación. Disponibilidad y precio final por confirmar."
+    "description": "Selección de verano en evaluación. Disponibilidad y precio final por confirmar.",
+    "image": "photos/fraiche.jpg",
+    "fallback": "https://media.ulta.com/i/ulta/2137630?fmt=png&w=720"
   },
   {
     "id": "paradise",
@@ -73,9 +187,10 @@ const summer = [
     "category": "Hombre",
     "family": "fresco",
     "notes": "Coco · Higo · Sándalo",
-    "color": "357865",
     "price": 11990,
-    "description": "Selección de verano en evaluación. Disponibilidad y precio final por confirmar."
+    "description": "Selección de verano en evaluación. Disponibilidad y precio final por confirmar.",
+    "image": "photos/paradise.jpg",
+    "fallback": "https://media.ulta.com/i/ulta/2638920?fmt=auto&h=600&w=600"
   },
   {
     "id": "profondo",
@@ -84,9 +199,10 @@ const summer = [
     "category": "Hombre",
     "family": "fresco",
     "notes": "Notas marinas · Mandarina verde · Romero",
-    "color": "254960",
     "price": 11990,
-    "description": "Selección de verano en evaluación. Disponibilidad y precio final por confirmar."
+    "description": "Selección de verano en evaluación. Disponibilidad y precio final por confirmar.",
+    "image": "photos/profondo.jpg",
+    "fallback": "https://media.ulta.com/i/ulta/2626773?fmt=auto&h=1080&w=1080"
   },
   {
     "id": "lightblue",
@@ -95,9 +211,10 @@ const summer = [
     "category": "Mujer",
     "family": "fresco",
     "notes": "Limón siciliano · Manzana · Cedro",
-    "color": "7294af",
     "price": 8990,
-    "description": "Selección de verano en evaluación. Disponibilidad y precio final por confirmar."
+    "description": "Selección de verano en evaluación. Disponibilidad y precio final por confirmar.",
+    "image": "photos/lightblue.jpg",
+    "fallback": "https://www.sephora.com/productimages/sku/s2863264-main-zoom.jpg"
   },
   {
     "id": "crystal",
@@ -106,9 +223,10 @@ const summer = [
     "category": "Mujer",
     "family": "fresco",
     "notes": "Yuzu · Granada · Peonía",
-    "color": "bd8288",
     "price": 8990,
-    "description": "Selección de verano en evaluación. Disponibilidad y precio final por confirmar."
+    "description": "Selección de verano en evaluación. Disponibilidad y precio final por confirmar.",
+    "image": "photos/crystal.jpg",
+    "fallback": "https://unaluka.com/cdn/shop/files/resizedImg_1000x1000_0_a08511e2-4e1e-4f80-ae1b-2cf9a46a74ee_2048x.jpg?v=1745418054"
   }
 ];
 const products=[...summer,
@@ -121,8 +239,13 @@ const products=[...summer,
  {id:'phantom',brand:'Rabanne',name:'Phantom Elixir',category:'Hombre',family:'intenso',tag:'DESPUÉS DEL ATARDECER',notes:'Maderas · Vainilla · Calidez',description:'Descubrí un perfil cálido y amaderado para acompañar tus noches.',price:12990,image:'5_d3e98569-4d30-4e35-9eb7-3803e7b4977f.png?v=1793719623'}
 ];
 // These products and prices illustrate the proposed store; there is no checkout or inventory service.
-const $=s=>document.querySelector(s);const money=n=>new Intl.NumberFormat('es-AR',{style:'currency',currency:'ARS',maximumFractionDigits:0}).format(n);const imageUrl=p=>(p.image.startsWith('https:')?p.image:CDN+p.image)+'&width=700';
+const $=s=>document.querySelector(s);const money=n=>new Intl.NumberFormat('es-AR',{style:'currency',currency:'ARS',maximumFractionDigits:0}).format(n);const imageUrl = p => p.fallback ? p.image : (p.image.startsWith('https:') ? p.image : CDN + p.image) + '&width=700';
 let filter='Todos',brand='',mood='',toastTimer;
+document.addEventListener('error', event => {
+  const img = event.target;
+  const item = products.find(product => product.id === img.dataset?.photo);
+  if (item?.fallback && img.src !== item.fallback) img.src = item.fallback;
+}, true);
 const decantSizes = [2, 5, 10];
 const selectedSizes = new Map();
 let cart=[];try{const saved=JSON.parse(localStorage.getItem('estela-cart')||'[]');if(Array.isArray(saved))cart=saved.filter(x=>products.some(p=>p.id===x.id)&&[2,5,10].includes(x.size)&&Number.isInteger(x.qty)&&x.qty>0&&x.qty<=99);}catch{}
@@ -284,10 +407,5 @@ function quizSecond(family){$('#quiz-content').innerHTML='<div class="eyebrow">U
 $('#quiz-open').onclick=()=>{quizStart();openDialog('#quiz-dialog')};saveCart();renderProducts();
 
 function productImage(product) {
-  if (!product.color) {
-    return `<img src="${imageUrl(product)}" alt="${product.name} de ${product.brand}" loading="lazy">`;
-  }
-  return `<span class="sample-scene" style="--scent:#${product.color}" aria-hidden="true">
-    <span class="sample-vial"><span class="sample-label">ezzenza<small>${product.brand}</small><b>${product.name}</b></span></span>
-  </span>`;
+  return `<img src="${imageUrl(product)}" alt="${product.name} de ${product.brand}" loading="lazy" referrerpolicy="no-referrer" data-photo="${product.id}">`;
 }
