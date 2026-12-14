@@ -1,6 +1,6 @@
 import {scaled,sizes,price,can,costs,totals} from './math.js'
 const $=s=>document.querySelector(s)
-const fmt=n=>n==null?'—':n.toLocaleString('es-AR',{style:'currency',currency:'ARS',maximumFractionDigits:2})
+const fmt=n=>n==null?'Pendiente':n.toLocaleString('es-AR',{style:'currency',currency:'ARS',maximumFractionDigits:2})
 const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const title=s=>s==='full'?'Frasco':s+' ml'
 const dlg=$('dialog'), form=$('#editor'), status=$('#status')
@@ -141,6 +141,7 @@ async function preparePhoto(e){
  if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>12582912)return message('Usá JPG, PNG o WebP de hasta 12 MB')
  if(!extra)photo=null
  $('#save').disabled=true
+ e.target.disabled=true
  try{
    const img=await createImageBitmap(file)
    if(!e.target.isConnected)return
@@ -161,7 +162,7 @@ async function preparePhoto(e){
    photo=result
    $('#preview').src=photo;$('#preview').hidden=false
  }catch{if(!extra)photo=null;message('Elegí una foto más chica en JPG, PNG o WebP.')}
- finally{$('#save').disabled=false}
+ finally{if(e.target.isConnected){e.target.disabled=false;$('#save').disabled=false}}
 }
 function values(){
  const f=form.elements
@@ -198,6 +199,7 @@ function calculate(){
 form.onsubmit=e=>{
  e.preventDefault()
  const f=form.elements
+ if($('#save').disabled)return
  if(mode==='bulk'){
    if(!confirm('¿Actualizar '+filtered.length+' perfumes?'))return
    return request({action:'bulk',ids:filtered.map(p=>p.id),pct:+f.pct.value,revision:db.revision})
