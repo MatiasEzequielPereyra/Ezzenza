@@ -63,7 +63,7 @@ function productCard(product) {
     </div>
     <div class="product-meta"><span>${product.brand.toUpperCase()}</span><span>${product.category} · ${product.demo?"Muestra":product.strength||"Perfume"}</span></div>
     <h3>${product.name}</h3>
-    <p class="notes">${product.notes}</p>
+    <p class="notes">${product.fresh?'Novedad · ':product.featured?'Destacado · ':''}${product.notes}</p>
     <div class="card-purchase">
       <div class="sizes card-sizes" role="group" aria-label="Tamaño de ${product.name}">${sizeButtons(product,size)}</div>
       <div class="price-row"><strong data-price aria-live="polite">${priceHTML(product,size)}</strong></div>
@@ -140,15 +140,17 @@ function showProduct(id) {
   detail.innerHTML = `<div class="product-detail-grid">
     <div class="product-detail-image">${productImage(product)}</div>
     <div class="detail-copy">
+      ${product.photos?.length?'<div class="gallery">'+[product.image,...product.photos].map((url,i)=>'<button type="button" data-view="'+i+'"><img width="58" height="68" style="object-fit:contain" alt="Vista '+(i+1)+'" src="'+url+'"></button>').join('')+'</div>':''}
       <div class="eyebrow">${product.brand.toUpperCase()} · ${product.category.toUpperCase()}</div>
       <h2>${product.name}</h2>
-      <p>${product.description}</p><p>${[product.kind,product.strength,product.family,product.season].filter(Boolean).join(" · ")}</p><p>${product.notes}</p>${[["Salida",product.top],["Corazón",product.middle],["Fondo",product.base]].map(([k,v])=>v?"<p>"+k+" · "+v+"</p>":"").join("")}
+      <p>${product.description}</p><p>${[product.kind,product.strength,product.family,product.season,product.occasion].filter(Boolean).join(" · ")}</p><p>${product.notes}</p>${[["Salida",product.top],["Corazón",product.middle],["Fondo",product.base]].map(([k,v])=>v?"<p>"+k+" · "+v+"</p>":"").join("")}
       <div class="sizes" role="group" aria-label="Tamaño del decant">${sizeButtons(product,size)}</div>
       <strong class="detail-price" data-price aria-live="polite">${priceHTML(product,size)}</strong>
       <button type="button" class="button dark" data-add ${size?"":"disabled"} aria-label="Agregar ${product.name}, ${label(size)}, al carrito">${size?"Agregar al carrito":"Agotado"}</button>
       <p class="fine-print">${product.demo?"Producto y precio de muestra.":""} La imagen corresponde al perfume de referencia; el decant se presenta en un atomizador pequeño.</p>
     </div>
   </div>`;
+  detail.querySelectorAll('[data-view]').forEach(btn=>btn.onclick=()=>{detail.querySelector('.product-detail-image img').src=btn.firstChild.src})
   detail.querySelectorAll('[data-size]').forEach(button => {
     button.onclick = () => {
       const newSize = button.dataset.size;
