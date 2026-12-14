@@ -4,7 +4,7 @@ const fmt=n=>n==null?'Pendiente':n.toLocaleString('es-AR',{style:'currency',curr
 const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const title=s=>s==='full'?'Frasco':s+' ml'
 const dlg=$('dialog'), form=$('#editor'), status=$('#status')
-let filtered=[],gallery=[]
+let removeImage=false,filtered=[],gallery=[]
 let db,busy=false,timer,current,mode,photo,historyMode=false
 function message(t){
   clearTimeout(timer)
@@ -14,7 +14,7 @@ function message(t){
 }
 function lock(){
   filtered=[];gallery=[];db=null;current=null;photo=null
-  dlg.close();$('#fields').replaceChildren();$('#rows').replaceChildren();$('#stats').replaceChildren()
+  dlg.close();$('#fields').replaceChildren();$('#rows').replaceChildren();$('#stats').replaceChildren();$('#recent').replaceChildren()
   $('#method').textContent='';$('#query').value='';$('#panel').hidden=$('#logout').hidden=true
   $('#login').hidden=false
   $('#login').reset()
@@ -39,21 +39,26 @@ async function request(body){
 $('#login').onsubmit=e=>{e.preventDefault();request({action:'login',key:e.target.elements.key.value})}
 $('#logout').onclick=()=>request({action:'logout'})
 const low=p=>p.stock>0&&p.stock<=p.threshold
-const filters={'Todos':()=>true,'Publicados':p=>p.published,'Ocultos':p=>!p.published,'Stock bajo':low,'Agotados':p=>!p.available||p.stock===0||(p.stock!=null&&!sizes.some(s=>can(p,s))),'Sin cargar':p=>!p.demo&&p.stock==null,'Muestras':p=>p.demo,'Reales':p=>!p.demo}
+const filters={'Todos':()=>true,'Publicados':p=>p.published,'Ocultos':p=>!p.published,'Stock bajo':low,'Próximamente':p=>p.soon,'Agotados':p=>!p.soon&&(!p.available||p.stock===0||(p.stock!=null&&!sizes.some(s=>can(p,s)))),'Sin cargar':p=>!p.demo&&p.stock==null,'Muestras':p=>p.demo,'Reales':p=>!p.demo}
 $('#filter').innerHTML=Object.keys(filters).map(k=>'<option>'+k+'</option>').join('')
 const actions={loss:'Merma',adjust:'Ajuste',save:'Edición',copy:'Copia',delete:'Eliminación',toggle:'Publicación',in:'Ingreso',out:'Egreso',sale:'Venta'}
 const summary=x=>x? sizes.map(s=>title(s)+' '+fmt(x.prices[s])+(x.promos?.[s]!=null?" → "+fmt(x.promos[s]):"")+(x.enabled.includes(s)?'':' (inactivo)')).join(' · ')+' · Descuento '+x.discount+'%':''
+function costLog(changes){
+ const display=v=>v&&typeof v==='object'?sizes.slice(0,3).map(s=>title(s)+' '+fmt(v[s])).join(' / '):esc(v??'—')
+ return Object.entries(changes||{}).map(([k,[a,b]])=>'<p>'+esc(numbers[k]||({currency:'Moneda',sprays:'Atomizadores'})[k])+' · '+display(a)+' → '+display(b)+'</p>').join('')
+}
 function log(e){
  return `<article><small>${new Date(e.at).toLocaleString('es-AR')} · ${actions[e.action]}</small><b>${esc(e.name)}</b>
  ${e.ml!=null?`<p>${e.qty?e.qty+' × '+title(e.size)+' · '+fmt(e.revenue)+' · ':''}${esc(e.note)} ${e.ml} ml · Costo ${fmt(e.cost)} · Quedan ${e.balance} ml</p>`:''}
  ${e.purchase?`<p>Compra ${e.purchase.currency} ${e.purchase.purchase??'—'} · Cambio ${e.purchase.rate??'—'}</p>`:''}
+ ${costLog(e.costChanges)}
  ${e.before?'<p>Antes · '+summary(e.before)+'</p>':''}${e.after?'<p>Después · '+summary(e.after)+'</p>':''}</article>`
 }
 function card(p){
  const sale=sizes.filter(s=>can(p,s)).map(title).join(' / ')
  return `<article data-id="${p.id}"><div class="line">${p.image?'<img loading="lazy" alt="" src="'+esc(p.image)+'">':''}<div>
  <small>${esc(p.brand)} · ${p.published?'PUBLICADO':'OCULTO'}</small><h3>${esc(p.name)}</h3>
- <p class="${low(p)||p.stock===0?'warn':''}">${p.demo?'Muestra':p.stock==null?'Stock sin cargar':p.stock+' ml'+(low(p)?' · Stock bajo':'')} · ${sale||'Sin disponibilidad'}</p></div></div>
+ <p class="${low(p)||p.stock===0?'warn':''}">${p.demo?'Muestra':p.stock==null?'Stock sin cargar':p.stock+' ml'+(low(p)?' · Stock bajo':'')} · ${sale||(p.soon?'Próximamente':'Sin disponibilidad')}</p></div></div>
  <div class="prices">${sizes.slice(0,3).map(s=>`<button data-a="${s}"><small>${title(s)} ${p.enabled.includes(s)?'':'· Inactivo'}</small>${fmt(price(p,s))}</button>`).join('')}</div>
  <div class="actions"><button data-a="edit">Editar</button><button data-a="toggle">${p.published?'Ocultar':'Publicar'}</button>
  ${p.demo?'':`<button data-a="stock">Stock</button><button class="primary" data-a="sale" ${sale?'':'disabled'}>Venta</button>`}</div>
@@ -68,7 +73,11 @@ function render(){
  $('#method').textContent='Capital invertido suma el costo de los ingresos históricos. Los demás importes excluyen muestras y '+t.unknown+' productos sin datos. Capital al costo promedio del stock restante. Se simulan unidades enteras de 5 ml o, si no se ofrecen, 2 ml, 10 ml o frasco, en ese orden. Incluye ocultos. La ganancia descuenta capital, atomizadores y packaging.'
  const q=$('#query').value.trim().toLowerCase()
  const matches=x=>x.toLowerCase().includes(q)
- const sort=[()=>0,(a,b)=>a.name.localeCompare(b.name),(a,b)=>a.brand.localeCompare(b.brand),(a,b)=>(a.stock??Infinity)-(b.stock??Infinity),(a,b)=>price(a,5)-price(b,5)][$('#sort').selectedIndex]
+ const recent=(x,y)=>(y.updated||'').localeCompare(x.updated||'')
+ const latest=a.filter(p=>p.updated).sort(recent).slice(0,3)
+ $('#recent').innerHTML=latest.length?'<small>ÚLTIMOS CAMBIOS</small>'+latest.map(p=>'<button data-recent="'+p.id+'">'+esc(p.name)+'</button>').join(''):''
+ $('#recent').querySelectorAll('button').forEach(b=>b.onclick=()=>openEditor(a.find(p=>p.id===b.dataset.recent),'edit'))
+ const sort=[recent,(a,b)=>a.name.localeCompare(b.name),(a,b)=>a.brand.localeCompare(b.brand),(a,b)=>(a.stock??Infinity)-(b.stock??Infinity),(a,b)=>price(a,5)-price(b,5)][$('#sort').selectedIndex]
  filtered=a.filter(p=>filters[$('#filter').value](p)&&matches(p.brand+' '+p.name)).sort(sort)
  $('#bulk').disabled=historyMode||!filtered.length
  const html=historyMode?db.history.filter(e=>matches(e.name)).map(log):filtered.map(card)
@@ -97,13 +106,13 @@ const num=(k,label,v,extra='')=>input(k,label,v,'number','inputmode="decimal" mi
 const check=(k,label,v)=>`<label><input type="checkbox" name="${k}" ${v?'checked':''}>${label}</label>`
 const select=(k,label,v,opts)=>`<label>${label}<select name="${k}">${opts.map(x=>`<option value="${x}" ${v===x?'selected':''}>${x||'Sin definir'}</option>`).join('')}</select></label>`
 const textFields={occasion:"Ocasión de uso",brand:'Marca',name:'Nombre',strength:'Concentración',family:'Familia olfativa',season:'Temporada',notes:'Notas generales',top:'Salida',middle:'Corazón',base:'Fondo'}
-const numbers={volume:'Frasco original (ml)',threshold:'Alerta de stock (ml)',purchase:'Compra por frasco',rate:'ARS por EUR / USD',shipping:'Envío (ARS)',duty:'Importación (ARS)',other:'Otros gastos (ARS)',spray:'Atomizador base (ARS)',pack:'Packaging / unidad',loss:'Merma (%)',margin:'Margen deseado (%)'}
+const numbers={volume:'Frasco original (ml)',threshold:'Alerta de stock (ml)',purchase:'Compra por frasco',rate:'ARS por EUR / USD',shipping:'Envío (ARS)',duty:'Importación (ARS)',other:'Otros gastos (ARS)',spray:'Atomizador base (ARS)',labels:'Etiquetas / unidad',pack:'Packaging / unidad',loss:'Merma (%)',margin:'Margen deseado (%)'}
 function prices(p){
  return `<h3>Precios en pesos</h3><p>La oferta individual reemplaza el descuento general. Dejala vacía para aplicar el porcentaje.</p><div class="grid variants">${sizes.map(s=>num('p'+s,title(s),p.prices[s],'required')+check('e'+s,'Habilitar '+title(s),p.enabled.includes(s))+num('promo'+s,'Oferta '+title(s),p.promos?.[s])).join('')}${num('discount','Descuento (%)',p.discount,'required max="99"')}<p id="net"></p></div>`
 }
 function edit(p){
- return `<div class="grid">${check('published','Publicar',p.published)}${check('demo','Muestra',p.demo)}${check('available','Disponible',p.available)}${check('featured','Destacado',p.featured)}${check('fresh','Novedad',p.fresh)}
- <div class="wide"><img id="preview" alt="Vista previa" ${p.image?'src="'+esc(p.image)+'"':'hidden'}><label>Foto de catálogo · pública<input type="file" accept="image/jpeg,image/webp,image/png" id="photo"></label><label>Agregar vista pública · hasta 5 adicionales<input type="file" id="gallery" accept="image/jpeg,image/png,image/webp"></label><div id="strip"></div><p>Las fotos adicionales se suben al elegirlas. Guardá la ficha para publicarlas.</p><div id="sample"></div></div>
+ return `<div class="grid">${check('published','Publicar',p.published)}${check('demo','Muestra',p.demo)}${select('state','Estado',p.soon?'Próximamente':p.available?'Disponible':'Agotado',['Disponible','Agotado','Próximamente'])}${check('featured','Destacado',p.featured)}${check('fresh','Novedad',p.fresh)}
+ <div class="wide"><img id="preview" alt="Vista previa" ${p.image?'src="'+esc(p.image)+'"':'hidden'}><label>Foto de catálogo · pública<input type="file" accept="image/jpeg,image/webp,image/png" id="photo"></label><button type="button" id="clearPhoto">Quitar principal</button><p>Si quitás la principal, la primera vista adicional pasa a ser portada. Las fotos retiradas de la ficha conservan su URL pública.</p><label>Agregar vista pública · hasta 5 adicionales<input type="file" id="gallery" accept="image/jpeg,image/png,image/webp"></label><div id="strip"></div><p>Las fotos adicionales se suben al elegirlas. Guardá la ficha para publicarlas.</p><div id="sample"></div></div>
  ${select('category','Categoría',p.category,['Hombre','Mujer','Unisex'])}${select('kind','Tipo',p.kind,['','Diseñador','Árabe','Nicho'])}
  ${Object.entries(textFields).map(([k,l])=>input(k,l,p[k],'text',['brand','name'].includes(k)?'required':'')).join('')}
  <label class="wide">Descripción<textarea name="description" rows="3">${esc(p.description)}</textarea></label></div>
@@ -112,7 +121,7 @@ function edit(p){
  <div class="grid">${sizes.slice(0,3).map(s=>num("spray"+s,"Atomizador "+title(s)+" · opcional",p.sprays?.[s])).join("")}</div><p>Si dejás vacío un tamaño, se usa el costo base. Ingresá los gastos reales antes de usar la sugerencia.</p><div id="calc"></div><button type="button" id="suggest">Usar sugeridos de decants</button><p>Para ingresar existencias, guardá como producto real y abrí Stock en el listado.</p>`
 }
 function openEditor(p,a){
- current=p;mode=a;photo=null
+ current=p;mode=a;photo=null;removeImage=false
  $('#title').textContent=a==='edit'?(p.id?'Editar perfume':'Nuevo perfume'):p.name
  const balance='<p>Stock actual · '+(p.stock??'Sin cargar')+' ml</p>'
  $('#fields').innerHTML=a==='edit'?edit(p):a==='stock'?balance+select('direction','Movimiento','Ingreso',['Ingreso','Egreso','Merma','Ajuste +','Ajuste −'])+num('amount','Mililitros aprovechables',null,'required')+input('reason','Motivo de merma o ajuste','')+num('cost','Costo total de este ingreso (ARS)',null)+'<p>Dejá el costo vacío para usar el costo por ml de la ficha. Ingresá el volumen neto después de merma. Para reponer a otro costo podés indicar el total del lote.</p>':
@@ -124,6 +133,9 @@ function openEditor(p,a){
    gallery=[...(p.photos||[])]
    renderGallery()
    $('#gallery').onchange=preparePhoto
+   $('#clearPhoto').onclick=()=>{
+     removeImage=true;photo=null;$('#photo').value='';$('#preview').hidden=true;$('#preview').removeAttribute('src')
+   }
    $('#photo').onchange=preparePhoto
    $('#suggest').onclick=()=>{
      const c=costs(values())
@@ -178,7 +190,9 @@ function values(){
    for(const k of Object.keys(numbers))p[k]=!f[k].value&&['purchase','rate','volume'].includes(k)?null:+f[k].value
    p.photos=gallery
    p.sprays=Object.fromEntries(sizes.slice(0,3).map(s=>[s,f['spray'+s].value===''?null:+f['spray'+s].value]))
-   for(const k of ['demo','published','available','featured','fresh'])p[k]=f[k].checked
+   p.soon=f.state.value==='Próximamente'
+   p.available=f.state.value==='Disponible'
+   for(const k of ['demo','published','featured','fresh'])p[k]=f[k].checked
  }
  return p
 }
@@ -189,7 +203,7 @@ function calculate(){
  const p=values()
  $('#net').textContent=p.enabled.map(s=>title(s)+' · '+fmt(price(p,s))).join(' / ')
  if(mode!=='edit')return
- $('#sample').innerHTML='<small>VISTA PREVIA</small><b>'+esc(p.brand)+' · '+esc(p.name)+'</b><p>'+esc(p.notes)+'</p>'+esc($('#net').textContent)
+ $('#sample').innerHTML='<small>VISTA PREVIA</small><b>'+esc(p.brand)+' · '+esc(p.name)+'</b><p>'+(!p.published?'Oculto':p.soon?'Próximamente':sizes.some(s=>can(p,s))?'Disponible':'Agotado')+'</p><p>'+esc(p.notes)+'</p>'+esc($('#net').textContent)
  const c=costs(p)
  $('#suggest').disabled=!c
  $('#calc').innerHTML=!c?'Ingresá volumen, compra y cambio si corresponde.':
@@ -208,7 +222,7 @@ form.onsubmit=e=>{
  const b={id:current.id,revision:db.revision}
  if(mode==='sale')Object.assign(b,{action:'sale',size:f.size.value,amount:+f.amount.value})
  else if(mode==='stock')Object.assign(b,{action:({'Ingreso':'in','Egreso':'out','Merma':'loss','Ajuste +':'adjust','Ajuste −':'adjust'})[f.direction.value],note:f.reason.value,amount:+f.amount.value*(f.direction.value==='Ajuste −'?-1:1),cost:f.cost.value===''?null:+f.cost.value})
- else Object.assign(b,{action:'save',data:values(),photo})
+ else Object.assign(b,{action:'save',data:values(),photo,removeImage:mode==='edit'&&removeImage})
  request(b)
 }
 function renderGallery(){

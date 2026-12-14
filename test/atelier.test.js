@@ -21,3 +21,16 @@ test('7 ml, promoción, costo diferencial, ajuste y lote de precios',()=>{
  assert.throws(()=>run({action:'save',data:{photos:['https://example.org/test.jpg']}}))
  assert.throws(()=>run({action:'save',data:{promos:{2:-1}}}))
 })
+test('próximamente, retiro de foto y cambios de costos privados',()=>{
+ const db=initial(),p=db.items[0]
+ const save=data=>mutate(db,{id:p.id,action:'save',revision:db.revision,data,removeImage:true})
+ save({soon:true,labels:40,purchase:3000,volume:100})
+ assert.equal(p.image,'')
+ assert.equal(catalog(db)[0].soon,true)
+ assert.ok(catalog(db)[0].options.every(o=>!o.ok))
+ assert.equal(costs(p).rows[0].cost,100)
+ save({soon:false,labels:60})
+ assert.deepEqual(db.history[0].costChanges.labels,[40,60])
+ assert.doesNotMatch(JSON.stringify(catalog(db)),/costChanges|labels|purchase|basis|sprays|margin/)
+ assert.ok(catalog(db)[0].options.every(o=>o.ok))
+})

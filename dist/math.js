@@ -1,7 +1,7 @@
 export const sizes=['2','5','10','full']
 export const ml=(p,s)=>s==='full'?p.volume:Number(s)
 export const price=(p,s)=>p.promos?.[s]??Math.round(p.prices[s]*(100-p.discount))/100
-export const can=(p,s)=>p.available && p.enabled.includes(s) && price(p,s)>0 && ml(p,s)>0 && (p.demo || p.stock>=ml(p,s))
+export const can=(p,s)=>!p.soon && p.available && p.enabled.includes(s) && price(p,s)>0 && ml(p,s)>0 && (p.demo || p.stock>=ml(p,s))
 export function costs(p){
   const rate=p.currency==='ARS'?1:p.rate
   if(!rate||p.purchase==null||!p.volume)return null
@@ -9,7 +9,7 @@ export function costs(p){
   const usable=p.volume*(1-p.loss/100)
   const unit=total/usable
   return {total,usable,unit,rows:sizes.map(s=>{
-    const pack=p.pack+(s==='full'?0:(p.sprays?.[s]??p.spray))
+    const pack=p.pack+(p.labels||0)+(s==='full'?0:(p.sprays?.[s]??p.spray))
     const cost=(s==='full'?total:unit*ml(p,s))+pack
     const sale=price(p,s)
     return {s,cost,suggested:Math.ceil(cost/(1-p.margin/100)/(1-p.discount/100)),
@@ -31,7 +31,7 @@ export function totals(items){
     if(!s)continue
     const qty=Math.floor(p.stock/ml(p,s))
     value+=qty*price(p,s)
-    packing+=qty*(p.pack+(s==='full'?0:(p.sprays?.[s]??p.spray)))
+    packing+=qty*(p.pack+(p.labels||0)+(s==='full'?0:(p.sprays?.[s]??p.spray)))
   }
   return {capital,value,profit:value-packing-capital,unknown,real:real.length}
 }

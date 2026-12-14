@@ -8,3 +8,4 @@ nav{overflow:auto;white-space:nowrap}#sample{background:#f6f1e5;padding:16px;mar
 @media(max-width:520px){.variants{grid-template-columns:repeat(2,minmax(0,1fr))}.variants label:nth-child(3n){grid-column:1/-1;border-bottom:1px solid var(--line);padding-bottom:8px}.variants input{padding:8px}#tools{gap:6px}#fields{padding:14px}}
 
 @media(min-width:1000px){#stats div:last-child{grid-column:auto}#stats div:nth-child(6){background:white;color:var(--ink)}#stats div:first-child{background:var(--ink);color:#f1d59e;order:1}}
+#recent:not(:empty){display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:16px 0}#recent small{padding-right:10px}#recent button{max-width:100%;overflow-wrap:anywhere}#clearPhoto{margin:8px 0;color:#943e29}
