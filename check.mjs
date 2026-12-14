@@ -10,7 +10,7 @@ try{
   cleanup.add(first.url)
   const snapshot=await read(path,()=>null)
   if(snapshot.data.items.length!==26||!snapshot.etag)throw Error()
-  console.log('Read catalog',first.etag===snapshot.etag,snapshot.etag.startsWith('W/'))
+  console.log('Read catalog',first.etag===snapshot.etag,first.etag.replaceAll('"','')===snapshot.etag.replaceAll('"',''))
   mutate(snapshot.data,{action:'toggle',id:snapshot.data.items[0].id,revision:0})
   await write(path,snapshot)
   let conflict=false
