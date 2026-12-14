@@ -61,10 +61,11 @@ function card(p){
 }
 function render(){
  const a=db.items,t=totals(a),known=t.real>t.unknown
- const stats={'Perfumes':a.length,'Publicados':a.filter(filters.Publicados).length,'Ocultos':a.filter(filters.Ocultos).length,'Disponibles':known?+a.reduce((n,p)=>n+(p.stock||0),0).toFixed(3)+' ml':'Pendiente','Agotados':a.filter(filters.Agotados).length,'Stock bajo':a.filter(low).length,
+ const invested=db.history.filter(e=>e.action==='in'&&e.cost!=null)
+ const stats={'Capital invertido':invested.length?fmt(invested.reduce((v,e)=>v+e.cost,0)):'Pendiente','Perfumes':a.length,'Publicados':a.filter(filters.Publicados).length,'Ocultos':a.filter(filters.Ocultos).length,'Disponibles':known?+a.reduce((n,p)=>n+(p.stock||0),0).toFixed(3)+' ml':'Pendiente','Agotados':a.filter(filters.Agotados).length,'Stock bajo':a.filter(low).length,
  'Capital en stock':fmt(known?t.capital:null),'Venta potencial':fmt(known?t.value:null),'Ganancia potencial':fmt(known?t.profit:null)}
  $('#stats').innerHTML=Object.entries(stats).map(([k,v])=>`<div>${k}<b>${v}</b></div>`).join('')
- $('#method').textContent='Los importes excluyen muestras y '+t.unknown+' productos sin datos. Capital al costo promedio del stock restante. Se simulan unidades enteras de 5 ml o, si no se ofrecen, 2 ml, 10 ml o frasco, en ese orden. Incluye ocultos. La ganancia descuenta capital, atomizadores y packaging.'
+ $('#method').textContent='Capital invertido suma el costo de los ingresos históricos. Los demás importes excluyen muestras y '+t.unknown+' productos sin datos. Capital al costo promedio del stock restante. Se simulan unidades enteras de 5 ml o, si no se ofrecen, 2 ml, 10 ml o frasco, en ese orden. Incluye ocultos. La ganancia descuenta capital, atomizadores y packaging.'
  const q=$('#query').value.trim().toLowerCase()
  const matches=x=>x.toLowerCase().includes(q)
  const sort=[()=>0,(a,b)=>a.name.localeCompare(b.name),(a,b)=>a.brand.localeCompare(b.brand),(a,b)=>(a.stock??Infinity)-(b.stock??Infinity),(a,b)=>price(a,5)-price(b,5)][$('#sort').selectedIndex]
@@ -193,7 +194,7 @@ function calculate(){
  $('#suggest').disabled=!c
  $('#calc').innerHTML=!c?'Ingresá volumen, compra y cambio si corresponde.':
  `<b>${fmt(c.total)} por frasco</b><br>${+c.usable.toFixed(3)} ml útiles · ${fmt(c.unit)} / ml
- ${c.rows.map(r=>`<p><b>${title(r.s)} · Costo ${fmt(r.cost)}</b><br>Lista sugerida ${fmt(r.suggested)}<br>Ganancia ${fmt(r.profit)} · Margen ${r.margin==null?'—':r.margin.toFixed(1)+'%'} · Sobre costo ${r.markup==null?'—':r.markup.toFixed(1)+'%'}<br>Equilibrio · ${r.even==null?'Inalcanzable':r.even+' unidades'}</p>`).join('')}
+ ${c.rows.map(r=>`<p><b>${title(r.s)} · Costo ${fmt(r.cost)}</b><br>Lista sugerida ${fmt(r.suggested)}<br>Ganancia ${fmt(r.profit)} · Margen ${r.margin==null?'—':r.margin.toFixed(1)+'%'} · Rentabilidad sobre costo ${r.markup==null?'—':r.markup.toFixed(1)+'%'}<br>Equilibrio · ${r.even==null?'Inalcanzable':r.even+' unidades'}</p>`).join('')}
  <small>El equilibrio recupera el costo del frasco luego de descontar envases. Puede requerir más unidades que las disponibles.</small>`
 }
 form.onsubmit=e=>{

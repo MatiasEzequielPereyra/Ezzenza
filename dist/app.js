@@ -187,11 +187,14 @@ function productImage(product) {
 function escapeHtml(s){
   return s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 }
+let lastCatalog
 async function refresh(){
   try{
     const r=await fetch('/api/catalog',{cache:'no-store'})
     if(!r.ok)throw Error()
     const rows=await r.json()
+    const version=JSON.stringify(rows)
+    if(version===lastCatalog)return
     products=rows.map(p=>{
       for(const k in p)if(typeof p[k]==='string'&&k!=='fallback')p[k]=escapeHtml(p[k])
       p.price=p.options.find(o=>o.ok)?.price??Infinity
@@ -206,7 +209,7 @@ async function refresh(){
       const saved=JSON.parse(localStorage.getItem('estela-cart')||'[]')
       if(Array.isArray(saved))cart=saved.filter(x=>x&&products.some(p=>p.id===x.id&&option(p,x.size)?.ok)&&Number.isInteger(x.qty)&&x.qty>0&&x.qty<=99).map(x=>({id:x.id,size:String(x.size),qty:x.qty}))
     }catch{}
-    saveCart();renderProducts()
+    saveCart();renderProducts();lastCatalog=version
     if($('#cart-dialog').open)renderCart()
     if($('#product-dialog').open)$('#product-dialog').close()
   }catch{
@@ -215,3 +218,5 @@ async function refresh(){
 }
 refresh()
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()})
+
+if(!document.hidden)window.setInterval(()=>{if(!document.hidden)refresh()},90000)
