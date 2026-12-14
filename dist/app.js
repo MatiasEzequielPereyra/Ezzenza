@@ -16,7 +16,13 @@ function priceHTML(p,s){
   const o=option(p,s)
   return o?.ok? (o.old?'<del>'+money(o.old)+'</del> ':'')+money(o.price):'Sin disponibilidad'
 }
-function notify(message){$('#toast').textContent=message;$('#toast').classList.add('visible');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').classList.remove('visible'),3000)}
+function notify(message){
+  const toast=$('#toast')
+  toast.textContent=message
+  toast.classList.add('visible')
+  clearTimeout(toastTimer)
+  toastTimer=setTimeout(()=>toast.classList.remove('visible'),3000)
+}
 function openDialog(id){document.querySelectorAll('dialog[open]').forEach(d=>d.close());$(id).showModal();document.body.classList.add('modal-open')}
 document.querySelectorAll('dialog').forEach(d=>{d.addEventListener('close',()=>{if(!document.querySelector('dialog[open]'))document.body.classList.remove('modal-open')});d.addEventListener('click',e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}})});
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
@@ -63,7 +69,7 @@ function productCard(product) {
     </div>
     <div class="product-meta"><span>${product.brand.toUpperCase()}</span><span>${product.category} · ${product.demo?"Muestra":product.strength||"Perfume"}</span></div>
     <h3>${product.name}</h3>
-    <p class="notes">${product.fresh?'Novedad · ':product.featured?'Destacado · ':''}${product.notes}</p>
+    <p class="notes">${product.fresh?'Novedad · ':product.featured?'Destacado · ':''}${product.notes}</p></p>
     <div class="card-purchase">
       <div class="sizes card-sizes" role="group" aria-label="Tamaño de ${product.name}">${sizeButtons(product,size)}</div>
       <div class="price-row"><strong data-price aria-live="polite">${priceHTML(product,size)}</strong></div>
@@ -89,7 +95,7 @@ function renderProducts() {
   $('#products').innerHTML = list.map(productCard).join('');
   $('#empty-results').hidden = list.length > 0;
   const label = list.length === 1 ? 'fragancia' : 'fragancias';
-  $('#result-count').textContent = [`${list.length} ${label}`, brand, mood && `Perfil ${mood}`].filter(Boolean).join(' · ');
+  $('#result-count').textContent = [`${list.length} ${label}`, brand.replaceAll("&amp;","&"), mood && `Perfil ${mood}`].filter(Boolean).join(' · ');
   $('#search-close').hidden = !$('#search').value;
   $('#reset-filters').hidden = filter === 'Todos' && !brand && !mood && !query && sort === 'selected';
   document.querySelectorAll('[data-filter]').forEach(button => {
@@ -170,7 +176,7 @@ function renderCart(){let count=cart.reduce((n,x)=>n+x.qty,0);$('#drawer-count')
 $('#cart-open').onclick=()=>{renderCart();openDialog('#cart-dialog')};function showInfo(title,text){$('#info-content').replaceChildren();const h=document.createElement('h2');h.textContent=title;const p=document.createElement('p');p.textContent=text;$('#info-content').append(h,p);openDialog('#info-dialog')}
 $('#about-demo').onclick=()=>showInfo('El comienzo de Ezzenza Parfums.','Los artículos marcados como muestra tienen precios ilustrativos. Las compras en línea todavía no están habilitadas.');
 function quizStart(){$('#quiz-content').innerHTML='<h2>¿Qué querés que se sienta?</h2><p>Seguí tu intuición. No hay respuestas incorrectas.</p><div class="quiz-options"><button data-quiz="fresco">Frescura y flores · Ligero, luminoso</button><button data-quiz="intenso">Calidez y presencia · Intenso, envolvente</button><button data-quiz="cualquiera">Quiero descubrir algo distinto</button></div>';document.querySelectorAll('[data-quiz]').forEach(b=>b.onclick=()=>quizSecond(b.dataset.quiz))}
-function quizSecond(family){$('#quiz-content').innerHTML='<div class="eyebrow">UN DETALLE MÁS</div><h2>¿Qué universo te atrae?</h2><div class="quiz-options"><button data-qcategory="Mujer">Fragancias femeninas</button><button data-qcategory="Hombre">Fragancias masculinas</button><button data-qcategory="Todos">Sin etiquetas, sorprendeme</button></div><button class="quiz-back" id="quiz-back">Volver</button>';$('#quiz-back').onclick=quizStart;document.querySelectorAll('[data-qcategory]').forEach(b=>b.onclick=()=>{let c=b.dataset.qcategory;let matches=products.filter(p=>(c==='Todos'||p.category===c)&&(family==='cualquiera'||p.family===family));let exact=matches.length>0;if(!exact)matches=products.filter(p=>c==='Todos'||p.category===c);const p=matches[0];if(!p){showInfo("Sin coincidencias","Probá otra categoría.");return}$('#quiz-content').innerHTML=`<div class="eyebrow">UN PUNTO DE PARTIDA</div><h2>${p.name}</h2><p>${exact?'Por el perfil que elegiste, esta fragancia puede ser un buen lugar para empezar.':'Todavía estamos ampliando el catálogo de ese perfil. Mientras tanto, podés explorar esta alternativa de tu categoría.'}</p><p>${p.brand} · ${p.notes}</p><button class="button dark" id="quiz-result">Conocer la fragancia</button><p style="font-size:12px">Guía orientativa sobre el catálogo de muestra. La experiencia en tu piel puede variar.</p><button class="quiz-back" id="quiz-restart">Volver a empezar</button>`;$('#quiz-result').onclick=()=>showProduct(p.id);$('#quiz-restart').onclick=quizStart})}
+function quizSecond(family){$('#quiz-content').innerHTML='<div class="eyebrow">UN DETALLE MÁS</div><h2>¿Qué universo te atrae?</h2><div class="quiz-options"><button data-qcategory="Mujer">Fragancias femeninas</button><button data-qcategory="Hombre">Fragancias masculinas</button><button data-qcategory="Todos">Sin etiquetas, sorprendeme</button></div><button class="quiz-back" id="quiz-back">Volver</button>';$('#quiz-back').onclick=quizStart;document.querySelectorAll('[data-qcategory]').forEach(b=>b.onclick=()=>{let c=b.dataset.qcategory;let matches=products.filter(p=>(c==='Todos'||p.category===c)&&(family==='cualquiera'||p.family===family));let exact=matches.length>0;if(!exact)matches=products.filter(p=>c==='Todos'||p.category===c);const p=matches[0];if(!p){showInfo("Sin coincidencias","Probá otra categoría.");return}$('#quiz-content').innerHTML=`<div class="eyebrow">UN PUNTO DE PARTIDA</div><h2>${p.name}</h2><p>${exact?'Por el perfil que elegiste, esta fragancia puede ser un buen lugar para empezar.':'Todavía estamos ampliando el catálogo de ese perfil. Mientras tanto, podés explorar esta alternativa de tu categoría.'}</p><p>${p.brand} · ${p.notes}</p><button class="button dark" id="quiz-result">Conocer la fragancia</button><p style="font-size:12px">Guía orientativa sobre el catálogo de muestra. La experiencia en tu piel puede variar.</p><button class="quiz-back" id="quiz-restart">Volver a empezar</button>`;$('#quiz-result').onclick=()=>products.some(x=>x.id===p.id)?showProduct(p.id):quizStart();$('#quiz-restart').onclick=quizStart})}
 $('#quiz-open').onclick=()=>{quizStart();openDialog('#quiz-dialog')};
 
 function productImage(product) {

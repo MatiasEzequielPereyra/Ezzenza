@@ -5,7 +5,10 @@
     "test": "node --test"
   },
   "dependencies": {
-    "@vercel/blob": "2.9.0",
-    "sharp": "^0.34.5"
+    "sharp":"^0.34.5",
+    "@vercel/blob": "2.9.0"
+  },
+  "devDependencies": {
+    "jsdom": "26.1.0"
   }
 }

@@ -54,3 +54,12 @@ test('sesión, revocación y límite persistente',async()=>{
  for(let i=0;i<6;i++)await assert.rejects(run,{http:401})
  await assert.rejects(run,{http:429})
 })
+
+test('API bloquea lectura anónima, origen externo y formatos no autorizados',async()=>{
+ const {default:handler}=await import('../api/admin.js')
+ const res={setHeader(){},status(n){this.code=n;return this},json(x){assert.deepEqual(Object.keys(x),['error'])}}
+ for(const [method,headers,expected] of [['GET',{},401],['DELETE',{},405],['POST',{host:'shop.test',origin:'https://other.test','content-type':'application/json'},403],['POST',{host:'shop.test',origin:'https://shop.test','content-type':'text/plain'},403]]){
+   await handler({method,headers,body:{action:'delete'}},res)
+   assert.equal(res.code,expected)
+ }
+})
