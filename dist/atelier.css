@@ -183,3 +183,5 @@ section.brands > div > button[data-brand] {font:500 1.35rem var(--display);lette
 
 
 }
+
+.sizes{flex-wrap:wrap}.sizes button:disabled,.product-action:disabled{opacity:.5;cursor:default}.sizes button:disabled{text-decoration:line-through}del{font-size:.78em;color:#96624a;font-weight:400}.brands>div,.filters{flex-wrap:wrap}.product-card h3,.product-detail-grid{overflow-wrap:anywhere}

@@ -72,7 +72,7 @@ const photos = {
   ]
 };
 await mkdir('dist/photos', { recursive: true });
-let source = await readFile('dist/app.js', 'utf8');
+let source = await readFile('lib/seed.js', 'utf8');
 async function download([id, urls]) {
   for (const url of urls) {
     try {
@@ -92,4 +92,4 @@ async function download([id, urls]) {
   console.warn('External photo fallback:', id);
 }
 await Promise.all(Object.entries(photos).map(download));
-await writeFile('dist/app.js', source);
+await writeFile('lib/seed.js', source);
