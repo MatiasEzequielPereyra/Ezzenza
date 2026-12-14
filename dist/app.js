@@ -1,5 +1,117 @@
 const CDN='https://www.mixperfume.com.ar/cdn/shop/files/';
-const products=[
+const summer = [
+  {
+    "id": "wave",
+    "brand": "Missoni",
+    "name": "Wave",
+    "category": "Hombre",
+    "family": "fresco",
+    "notes": "Mandarina · Notas marinas · Lavanda",
+    "color": "317890",
+    "price": 7990,
+    "description": "Selección de verano en evaluación. Disponibilidad y precio final por confirmar."
+  },
+  {
+    "id": "explorer",
+    "brand": "Montblanc",
+    "name": "Explorer",
+    "category": "Hombre",
+    "family": "intenso",
+    "notes": "Bergamota · Vetiver · Cuero",
+    "color": "50463d",
+    "price": 8990,
+    "description": "Selección de verano en evaluación. Disponibilidad y precio final por confirmar."
+  },
+  {
+    "id": "scandal",
+    "brand": "Jean Paul Gaultier",
+    "name": "Scandal Eau de Parfum",
+    "category": "Mujer",
+    "family": "intenso",
+    "notes": "Miel · Gardenia · Pachulí",
+    "color": "b65e68",
+    "price": 10990,
+    "description": "Selección de verano en evaluación. Disponibilidad y precio final por confirmar."
+  },
+  {
+    "id": "dylan",
+    "brand": "Versace",
+    "name": "Dylan Blue",
+    "category": "Hombre",
+    "family": "fresco",
+    "notes": "Pomelo · Bergamota · Incienso",
+    "color": "24486e",
+    "price": 8990,
+    "description": "Selección de verano en evaluación. Disponibilidad y precio final por confirmar."
+  },
+  {
+    "id": "energy",
+    "brand": "Versace",
+    "name": "Eros Energy",
+    "category": "Hombre",
+    "family": "fresco",
+    "notes": "Limón · Naranja sanguina · Almizcle",
+    "color": "ba8627",
+    "price": 9990,
+    "description": "Selección de verano en evaluación. Disponibilidad y precio final por confirmar."
+  },
+  {
+    "id": "fraiche",
+    "brand": "Versace",
+    "name": "Man Eau Fraîche",
+    "category": "Hombre",
+    "family": "fresco",
+    "notes": "Limón · Carambola · Cedro",
+    "color": "589697",
+    "price": 7990,
+    "description": "Selección de verano en evaluación. Disponibilidad y precio final por confirmar."
+  },
+  {
+    "id": "paradise",
+    "brand": "Jean Paul Gaultier",
+    "name": "Le Beau Paradise Garden",
+    "category": "Hombre",
+    "family": "fresco",
+    "notes": "Coco · Higo · Sándalo",
+    "color": "357865",
+    "price": 11990,
+    "description": "Selección de verano en evaluación. Disponibilidad y precio final por confirmar."
+  },
+  {
+    "id": "profondo",
+    "brand": "Giorgio Armani",
+    "name": "Acqua di Giò Profondo EDP",
+    "category": "Hombre",
+    "family": "fresco",
+    "notes": "Notas marinas · Mandarina verde · Romero",
+    "color": "254960",
+    "price": 11990,
+    "description": "Selección de verano en evaluación. Disponibilidad y precio final por confirmar."
+  },
+  {
+    "id": "lightblue",
+    "brand": "Dolce & Gabbana",
+    "name": "Light Blue Eau de Toilette",
+    "category": "Mujer",
+    "family": "fresco",
+    "notes": "Limón siciliano · Manzana · Cedro",
+    "color": "7294af",
+    "price": 8990,
+    "description": "Selección de verano en evaluación. Disponibilidad y precio final por confirmar."
+  },
+  {
+    "id": "crystal",
+    "brand": "Versace",
+    "name": "Bright Crystal",
+    "category": "Mujer",
+    "family": "fresco",
+    "notes": "Yuzu · Granada · Peonía",
+    "color": "bd8288",
+    "price": 8990,
+    "description": "Selección de verano en evaluación. Disponibilidad y precio final por confirmar."
+  }
+];
+const products=[...summer,
  {id:'yara',brand:'Lattafa',name:'Yara',category:'Mujer',family:'intenso',tag:'PERFUMERÍA ÁRABE',notes:'Vainilla · Flores · Almizcle',description:'Una opción dulce y cremosa para descubrir la perfumería árabe.',price:6490,arab:true,image:'https://cdn.shopify.com/s/files/1/0908/4157/9834/files/descripcion-del-producto-celebra.jpg?v=1744724990'},
  {id:'tonka',brand:'Montale',name:'Arabians Tonka',category:'Unisex',family:'intenso',tag:'CON CARÁCTER',notes:'Ámbar · Tonka · Maderas',description:'Una propuesta para explorar el lado cálido e intenso de las fragancias.',price:16990,image:'5_c2c393d1-788b-4fdb-81b5-30c1c9ee9ae9.png?v=1783713343',arab:false},
  {id:'divine',brand:'Jean Paul Gaultier',name:'Divine Elixir',category:'Mujer',family:'intenso',tag:'DEJÁ TU HUELLA',notes:'Flores · Dulzura · Calidez',description:'Una invitación a descubrir fragancias florales con una personalidad envolvente.',price:12990,image:'5_089e7add-a163-46bc-9490-ce7dd3a161f4.png?v=1793718567'},
@@ -58,7 +170,7 @@ function productCard(product) {
   return `<article class="product-card" data-card="${product.id}">
     <div class="product-image">
       <button type="button" data-product="${product.id}" aria-label="Ver ${product.name}">
-        <img src="${imageUrl(product)}" alt="${product.name} de ${product.brand}, imagen de referencia" loading="lazy">
+        ${productImage(product)}
       </button>
     </div>
     <div class="product-meta"><span>${product.brand.toUpperCase()}</span><span>${product.category} · Decant</span></div>
@@ -138,7 +250,7 @@ function showProduct(id) {
   const size = selectedSizeFor(product);
   const detail = $('#product-detail');
   detail.innerHTML = `<div class="product-detail-grid">
-    <div class="product-detail-image"><img src="${imageUrl(product)}" alt="${product.name} de ${product.brand}"></div>
+    <div class="product-detail-image">${productImage(product)}</div>
     <div class="detail-copy">
       <div class="eyebrow">${product.brand.toUpperCase()} · ${product.category.toUpperCase()}</div>
       <h2>${product.name}</h2>
@@ -164,9 +276,18 @@ function showProduct(id) {
   openDialog('#product-dialog');
 }
 function saveCart(){try{localStorage.setItem('estela-cart',JSON.stringify(cart))}catch{}$('#cart-count').textContent=cart.reduce((n,x)=>n+x.qty,0);$('#cart-open').setAttribute('aria-label',`Abrir carrito, ${cart.reduce((n,x)=>n+x.qty,0)} productos`)}
-function renderCart(){let count=cart.reduce((n,x)=>n+x.qty,0);$('#drawer-count').textContent=`(${count})`;$('#cart-items').innerHTML=cart.length?cart.map((x,i)=>{let p=products.find(p=>p.id===x.id);return `<div class="cart-row"><img src="${imageUrl(p)}" alt="${p.name}"><div><h3>${p.name}</h3><p>${p.brand} · ${x.size} ml</p><p>${money(priceFor(p,x.size))} c/u</p><div class="cart-row-bottom"><div class="quantity"><button data-qty="${i}" data-delta="-1" aria-label="Quitar una unidad de ${p.name}">−</button><span>${x.qty}</span><button data-qty="${i}" data-delta="1" aria-label="Agregar una unidad de ${p.name}">+</button></div><button class="remove-item" data-remove="${i}">Eliminar</button></div></div></div>`}).join(''):`<div class="empty-cart"><h3>Tu próxima esencia te espera.</h3><p>Explorá las fragancias y guardá acá las que te gusten.</p><button class="button dark" id="continue-shopping">Explorar perfumes</button></div>`;$('#cart-total').innerHTML=cart.length?`<div class="total-row"><span>Total de muestra</span><strong>${money(cart.reduce((n,x)=>n+priceFor(products.find(p=>p.id===x.id),x.size)*x.qty,0))}</strong></div><button class="button dark" id="review-order">Revisar mi selección</button><p class="cart-note">Carrito de demostración. No se procesan pedidos ni pagos. Los valores son ilustrativos.</p>`:'';document.querySelectorAll('[data-qty]').forEach(b=>b.onclick=()=>{let i=Number(b.dataset.qty);cart[i].qty=Math.min(99,cart[i].qty+Number(b.dataset.delta));if(cart[i].qty<=0)cart.splice(i,1);saveCart();renderCart()});document.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{cart.splice(Number(b.dataset.remove),1);saveCart();renderCart()});if($('#continue-shopping'))$('#continue-shopping').onclick=()=>{$('#cart-dialog').close();$('#catalogo').scrollIntoView()};if($('#review-order'))$('#review-order').onclick=()=>{showInfo('Una selección muy tuya.',`Tu carrito reúne ${count} ${count===1?'decant':'decants'} por un total ilustrativo de ${money(cart.reduce((n,x)=>n+priceFor(products.find(p=>p.id===x.id),x.size)*x.qty,0))}. Esta tienda está en preparación: todavía no se pueden enviar pedidos ni realizar pagos. Tu selección queda guardada en este navegador.`)}}
+function renderCart(){let count=cart.reduce((n,x)=>n+x.qty,0);$('#drawer-count').textContent=`(${count})`;$('#cart-items').innerHTML=cart.length?cart.map((x,i)=>{let p=products.find(p=>p.id===x.id);return `<div class="cart-row">${productImage(p)}<div><h3>${p.name}</h3><p>${p.brand} · ${x.size} ml</p><p>${money(priceFor(p,x.size))} c/u</p><div class="cart-row-bottom"><div class="quantity"><button data-qty="${i}" data-delta="-1" aria-label="Quitar una unidad de ${p.name}">−</button><span>${x.qty}</span><button data-qty="${i}" data-delta="1" aria-label="Agregar una unidad de ${p.name}">+</button></div><button class="remove-item" data-remove="${i}">Eliminar</button></div></div></div>`}).join(''):`<div class="empty-cart"><h3>Tu próxima esencia te espera.</h3><p>Explorá las fragancias y guardá acá las que te gusten.</p><button class="button dark" id="continue-shopping">Explorar perfumes</button></div>`;$('#cart-total').innerHTML=cart.length?`<div class="total-row"><span>Total de muestra</span><strong>${money(cart.reduce((n,x)=>n+priceFor(products.find(p=>p.id===x.id),x.size)*x.qty,0))}</strong></div><button class="button dark" id="review-order">Revisar mi selección</button><p class="cart-note">Carrito de demostración. No se procesan pedidos ni pagos. Los valores son ilustrativos.</p>`:'';document.querySelectorAll('[data-qty]').forEach(b=>b.onclick=()=>{let i=Number(b.dataset.qty);cart[i].qty=Math.min(99,cart[i].qty+Number(b.dataset.delta));if(cart[i].qty<=0)cart.splice(i,1);saveCart();renderCart()});document.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{cart.splice(Number(b.dataset.remove),1);saveCart();renderCart()});if($('#continue-shopping'))$('#continue-shopping').onclick=()=>{$('#cart-dialog').close();$('#catalogo').scrollIntoView()};if($('#review-order'))$('#review-order').onclick=()=>{showInfo('Una selección muy tuya.',`Tu carrito reúne ${count} ${count===1?'decant':'decants'} por un total ilustrativo de ${money(cart.reduce((n,x)=>n+priceFor(products.find(p=>p.id===x.id),x.size)*x.qty,0))}. Esta tienda está en preparación: todavía no se pueden enviar pedidos ni realizar pagos. Tu selección queda guardada en este navegador.`)}}
 $('#cart-open').onclick=()=>{renderCart();openDialog('#cart-dialog')};function showInfo(title,text){$('#info-content').replaceChildren();const h=document.createElement('h2');h.textContent=title;const p=document.createElement('p');p.textContent=text;$('#info-content').append(h,p);openDialog('#info-dialog')}
 $('#about-demo').onclick=()=>showInfo('El comienzo de Ezzenza Parfums.','Esta es una propuesta visual de tienda de perfumes inspirada en la estructura de Mixperfume, con identidad propia y sin sección Hogar. El catálogo, los precios y las imágenes son de referencia; falta definir el stock, los precios reales y los datos comerciales para habilitar ventas.');
 function quizStart(){$('#quiz-content').innerHTML='<h2>¿Qué querés que se sienta?</h2><p>Seguí tu intuición. No hay respuestas incorrectas.</p><div class="quiz-options"><button data-quiz="fresco">Frescura y flores · Ligero, luminoso</button><button data-quiz="intenso">Calidez y presencia · Intenso, envolvente</button><button data-quiz="cualquiera">Quiero descubrir algo distinto</button></div>';document.querySelectorAll('[data-quiz]').forEach(b=>b.onclick=()=>quizSecond(b.dataset.quiz))}
 function quizSecond(family){$('#quiz-content').innerHTML='<div class="eyebrow">UN DETALLE MÁS</div><h2>¿Qué universo te atrae?</h2><div class="quiz-options"><button data-qcategory="Mujer">Fragancias femeninas</button><button data-qcategory="Hombre">Fragancias masculinas</button><button data-qcategory="Todos">Sin etiquetas, sorprendeme</button></div><button class="quiz-back" id="quiz-back">Volver</button>';$('#quiz-back').onclick=quizStart;document.querySelectorAll('[data-qcategory]').forEach(b=>b.onclick=()=>{let c=b.dataset.qcategory;let matches=products.filter(p=>(c==='Todos'||p.category===c)&&(family==='cualquiera'||p.family===family));let exact=matches.length>0;if(!exact)matches=products.filter(p=>c==='Todos'||p.category===c);const p=matches[0];$('#quiz-content').innerHTML=`<div class="eyebrow">UN PUNTO DE PARTIDA</div><h2>${p.name}</h2><p>${exact?'Por el perfil que elegiste, esta fragancia puede ser un buen lugar para empezar.':'Todavía estamos ampliando el catálogo de ese perfil. Mientras tanto, podés explorar esta alternativa de tu categoría.'}</p><p>${p.brand} · ${p.notes}</p><button class="button dark" id="quiz-result">Conocer la fragancia</button><p style="font-size:12px">Guía orientativa sobre el catálogo de muestra. La experiencia en tu piel puede variar.</p><button class="quiz-back" id="quiz-restart">Volver a empezar</button>`;$('#quiz-result').onclick=()=>showProduct(p.id);$('#quiz-restart').onclick=quizStart})}
 $('#quiz-open').onclick=()=>{quizStart();openDialog('#quiz-dialog')};saveCart();renderProducts();
+
+function productImage(product) {
+  if (!product.color) {
+    return `<img src="${imageUrl(product)}" alt="${product.name} de ${product.brand}" loading="lazy">`;
+  }
+  return `<span class="sample-scene" style="--scent:#${product.color}" aria-hidden="true">
+    <span class="sample-vial"><span class="sample-label">ezzenza<small>${product.brand}</small><b>${product.name}</b></span></span>
+  </span>`;
+}

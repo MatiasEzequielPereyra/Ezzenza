@@ -7,9 +7,9 @@
   --line: #ddd2bf;
   --terracotta: #a34832;
   --cream: #f2e5d1;
-  --display: Fraunces, Georgia, serif;
+  --display: 'Bodoni Moda', Georgia, serif;
 }
-body { font-family: 'DM Sans', sans-serif; }
+body { font-family: 'Onest', sans-serif; }
 button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible,
 summary:focus-visible { outline: 3px solid var(--terracotta); outline-offset: 4px; }
 h1, h2, h3, em, .logo { font-family: var(--display); }
@@ -159,4 +159,47 @@ dialog .close { min-width: 44px; min-height: 44px; }
   .brand-wordmark small { margin-top: 6px; font-size: .53rem; }
   .card-sizes { gap: 3px; }
   .card-sizes button { font-size: .73rem; }
+}
+
+body {font-family: Onest, Arial, sans-serif}
+h1,h2,h3,em,.brand-wordmark {font-family:var(--display);font-weight:500}
+.hero h1 {line-height:1.1}
+.product-card h3 {line-height:1.24}
+.brands > div {flex-wrap:wrap;justify-content:center;gap:20px 36px}
+section.brands > div > button[data-brand] {font:500 1.35rem var(--display);letter-spacing:0;padding:10px}
+.sample-scene {
+  display:grid;place-items:center;width:100%;height:100%;min-height:100px;
+  background:linear-gradient(135deg,#fff9,transparent 50%),color-mix(in srgb,var(--scent) 16%,#fbf7ee);
+  container-type:inline-size;
+}
+.product-image:has(.sample-scene) > button {padding:0}
+.sample-vial {
+  display:grid;place-items:center;position:relative;width:23%;aspect-ratio:1/2;
+  margin-top:13%;border:1px solid #fff9;border-radius:12% 12% 8% 8%;
+  background:linear-gradient(90deg,#0003,#fff9 8%,transparent 22%,#fff5 68%,#0003 94%,#fff6),var(--scent);
+  box-shadow:inset 0 -1.5cqw #fff6,3cqw 4cqw 4cqw #38240f33;
+}
+.sample-vial:before {
+  content:"";position:absolute;bottom:98%;width:91%;height:30%;border-radius:7% 7% 0 0;
+  background:linear-gradient(90deg,#25231d,#666153 28%,#272620 72%,#12110e);
+}
+.sample-label {background:#fffcf3;width:96%;padding:12% 2%;text-align:center;font:500 4cqw var(--display);overflow-wrap:anywhere}
+.sample-label small,.sample-label b {display:block;font:500 1.85cqw/1.3 Onest,Arial,sans-serif;margin-top:6%}
+.sample-label b {font-weight:700}
+.cart-row .sample-vial {width:34%}
+.quality {background:#1c3027;color:#fff9ed;border-top:1px solid #ffffff38}
+.quality-links {display:grid;grid-template-columns:1fr 1fr 1.6fr;gap:32px;padding-bottom:32px}
+.quality-links h3 {font-size:1.4rem;margin-bottom:12px}
+.quality-links a,.quality-links summary {display:block;padding:10px 0;font-size:.94rem;cursor:pointer}
+.quality-links summary::after {content:'+';float:right}
+.quality-links details[open] summary::after {content:'−'}
+.quality-links details {border-bottom:1px solid #ffffff38}
+.quality-links p {font-size:.9rem;line-height:1.6;color:#eee6d5;padding-bottom:14px}
+.quality-links .footer-name {font:500 2.5rem var(--display);letter-spacing:-.055em;padding:0}
+.quality .footer-bottom {color:#eee6d5;border-color:#ffffff38}
+@media(max-width:760px){
+ .quality-links {grid-template-columns:1fr;gap:22px}
+ .sample-vial {width:32%}
+ .sample-label {font-size:6cqw}
+ .sample-label small,.sample-label b {font-size:2.65cqw}
 }
