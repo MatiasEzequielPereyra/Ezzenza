@@ -10,17 +10,20 @@ try{
   cleanup.add(first.url)
   const snapshot=await read(path,()=>null)
   if(snapshot.data.items.length!==26||!snapshot.etag)throw Error()
+  console.log('Read catalog',first.etag===snapshot.etag,snapshot.etag.startsWith('W/'))
   mutate(snapshot.data,{action:'toggle',id:snapshot.data.items[0].id,revision:0})
   await write(path,snapshot)
   let conflict=false
   try{await write(path,{...snapshot,data:initial()})}catch(e){if(e.http!==409)throw e;conflict=true}
   if(!conflict||catalog((await read(path,()=>null)).data).length!==25)throw Error()
+  console.log('Catalog CAS OK')
   const store={read:(_,init)=>read(session,init),write:async(_,value)=>cleanup.add((await write(session,value)).url)}
   const key=randomUUID()
   let cookie
   const req={headers:{},method:'POST',body:{action:'login',key}}
   const run=()=>authorize(req,{setHeader:(_,v)=>{cookie=v}},store,key)
   await run()
+  console.log('Test session created')
   req.headers.cookie=cookie.split(';')[0]
   req.body={action:'save'}
   if(await run()!=='active')throw Error()
