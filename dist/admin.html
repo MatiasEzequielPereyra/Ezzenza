@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="es-AR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#18392f"><title>Atelier · Ezzenza Parfums</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500&family=Onest:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/admin.css"><script type="module" src="/admin.js"></script></head>
+<body><header><div><a href="/" aria-label="Ir a la tienda">Ezzenza<small>PARFUMS</small></a><span>ATELIER PRIVADO</span><button id="logout" hidden>Salir</button></div></header>
+<main><form id="login" hidden><small>ACCESO PRIVADO</small><h1>Bienvenido</h1><label>Clave de administración<input type="password" name="key" autocomplete="current-password" required maxlength="1024"></label><button class="primary">Ingresar</button><p>Usá tu clave personal. Cerrá la sesión cuando termines.</p></form>
+<section id="panel" hidden>
+<div class="line"><h1>Mi perfumería</h1><button class="primary" id="new">＋ Perfume</button></div>
+<div id="stats"></div><details><summary>Cómo se calculan los importes</summary><p id="method"></p></details>
+<nav><button id="list" aria-pressed="true">Catálogo</button><button id="history">Historial</button></nav>
+<div id="tools"><input type="search" id="query" placeholder="Buscar por nombre o marca" aria-label="Buscar">
+<select id="filter" aria-label="Filtrar"></select><select id="sort" aria-label="Orden"><option>Recientes</option><option>Nombre</option><option>Marca</option><option>Menor stock</option><option>Precio 5 ml</option></select></div>
+<div id="rows"></div></section></main>
+<dialog><form id="editor"><div class="line top"><h2 id="title"></h2><button type="button" id="close" aria-label="Cerrar">✕</button></div><div id="fields"></div><div class="bottom"><button class="primary" id="save">Guardar cambios</button></div></form></dialog>
+<div id="status" role="status">Cargando…</div></body></html>
