@@ -32,7 +32,7 @@ async function request(body){
     $('#panel').hidden=$('#logout').hidden=false
     render()
     message(body&&body.action!=='login'?'Cambios guardados':'')
-  }catch(e){message(e.message)}
+  }catch(e){if(!db)lock();message(e.message)}
   finally{document.body.inert=false;busy=false;message(status.textContent)}
 }
 $('#login').onsubmit=e=>{e.preventDefault();request({action:'login',key:e.target.elements.key.value})}
@@ -111,7 +111,7 @@ function openEditor(p,a){
  current=p;mode=a;photo=null
  $('#title').textContent=a==='edit'?(p.id?'Editar perfume':'Nuevo perfume'):p.name
  const balance='<p>Stock actual · '+(p.stock??'Sin cargar')+' ml</p>'
- $('#fields').innerHTML=a==='edit'?edit(p):a==='stock'?balance+select('direction','Movimiento','Ingreso',['Ingreso','Egreso'])+num('amount','Mililitros aprovechables',null,'required step="0.001"')+num('cost','Costo total de este ingreso (ARS)',null)+'<p>Dejá el costo vacío para usar el costo por ml de la ficha. Ingresá el volumen neto después de merma. Para reponer a otro costo podés indicar el total del lote.</p>':
+ $('#fields').innerHTML=a==='edit'?edit(p):a==='stock'?balance+select('direction','Movimiento','Ingreso',['Ingreso','Egreso'])+num('amount','Mililitros aprovechables',null,'required')+num('cost','Costo total de este ingreso (ARS)',null)+'<p>Dejá el costo vacío para usar el costo por ml de la ficha. Ingresá el volumen neto después de merma. Para reponer a otro costo podés indicar el total del lote.</p>':
  a==='sale'?balance+'<label>Presentación<select name="size">'+sizes.filter(s=>can(p,s)).map(s=>'<option value="'+s+'">'+title(s)+' · '+fmt(price(p,s))+'</option>').join('')+'</select></label>'+input('amount','Unidades',1,'number','required min="1" step="1"')+'<p id="saleTotal"></p>':prices(p)
  $('#save').textContent=a==='sale'?'Registrar venta':'Guardar cambios'
  $('#save').disabled=false
