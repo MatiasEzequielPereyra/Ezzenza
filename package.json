@@ -5,6 +5,7 @@
     "test": "node --test"
   },
   "dependencies": {
+    "sharp":"^0.34.5",
     "@vercel/blob": "2.9.0"
   },
   "devDependencies": {

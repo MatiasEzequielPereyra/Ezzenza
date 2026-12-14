@@ -10,8 +10,12 @@ export default async function handler(req,res){
       requireOk(req.headers.origin==='https://'+req.headers.host&&req.headers['content-type']?.split(';')[0]==='application/json','Origen inválido',403)
       requireOk(req.body&&typeof req.body.action==='string')
     }
+    requireOk(req.method==='GET'||req.body.action!=='login'||typeof req.body.key==='string','Clave inválida')
     const session=await authorize(req,res,store,process.env.VERCEL_ENV==='production'&&process.env.EZZENZA_ADMIN_KEY)
     if(session==='logout')return res.json({ok:true})
+    if(session==='active'&&req.method==='POST'&&req.body.action==='gallery'){
+      return res.json({url:await store.upload(req.body.photo)})
+    }
     const path='atelier/catalog-v1.json'
     const record=await store.read(path,initial)
     if(req.method==='POST'&&session==='active'){

@@ -43,6 +43,18 @@ test('panel, precio rápido, ficha nueva, stock y venta',async()=>{
  $('#save').click()
  await tick()
  assert.equal(db.items[0].prices[5],25000)
+ $('#query').value='Valentino'
+ $('#query').oninput()
+ $('#bulk').click()
+ f.elements.pct.value=10
+ f.oninput()
+ assert.match($('#simulation').textContent,/27.500/)
+ globalThis.confirm=()=>true
+ $('#save').click()
+ await tick()
+ assert.equal(db.items[0].prices[5],27500)
+ $('#query').value=''
+ $('#query').oninput()
  $('#new').click()
  for(const [key,value] of Object.entries({name:'Prueba',brand:'Casa',volume:100,purchase:55000,p2:2000}))f.elements[key].value=value
  f.elements.e2.checked=true
